@@ -28,20 +28,24 @@ const SOCIALS = [
 
 const STEPS = [
   {
-    title: "Discover",
-    body: "Sit with the client and capture how each team works today.",
+    title: "Tell us about your organization",
+    body: "Tell us about your organization.",
   },
   {
-    title: "Assess",
-    body: "Score AI readiness department by department.",
+    title: "Follow-up questions",
+    body: "Answer a few follow-up questions (optional).",
   },
   {
-    title: "Follow up",
-    body: "Ask the next question only where the first conversation left a gap.",
+    title: "Your draft",
+    body: "Get your draft recommendation and training delivery plan.",
   },
   {
-    title: "Recommend",
-    body: "Turn that picture into a training pathway the consultant reviews before it is shared.",
+    title: "Send it for review",
+    body: "Send it for review. Your Mazbien consultant checks it.",
+  },
+  {
+    title: "Book training",
+    body: "Pay a deposit to book training (test mode).",
   },
 ];
 
@@ -52,10 +56,10 @@ export default function HomePage() {
         <div className={styles.copy}>
           <img src="/logo.png" alt="Mazbien" width={72} height={65} className={styles.logo} />
           <h1>Know where your team stands with AI.</h1>
-          <p className={styles.slogan}>From AI curiosity to a clear training plan.</p>
+          <p className={styles.slogan}>From AI curiosity to a clear training plan for your team.</p>
           <p className={styles.description}>
-            Mazbien helps organizations understand their AI training needs by assessing each department’s readiness.
-            It then recommends tailored training pathways for the people who need them.
+            Tell us about your organization. You get a draft recommendation and a training delivery plan. After you send
+            it for review, your Mazbien consultant checks it and you can pay a deposit to book training (test mode).
           </p>
           <ul className={styles.chips}>
             <li>Department-by-department readiness</li>

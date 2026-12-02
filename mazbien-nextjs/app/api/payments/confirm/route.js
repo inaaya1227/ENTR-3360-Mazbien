@@ -5,7 +5,7 @@ export async function POST(request) {
   const token = bearerToken(request);
   const supabase = userClientFromRequest(request);
   if (!supabase || !(await requireUser(supabase, token))) {
-    return Response.json({ error: "Sign in before confirming a deposit." }, { status: 401 });
+    return Response.json({ error: "Sign in before confirming your deposit." }, { status: 401 });
   }
 
   let body;
@@ -23,7 +23,7 @@ export async function POST(request) {
   try {
     session = await getStripe().checkout.sessions.retrieve(sessionId);
   } catch (error) {
-    const message = String(error.message || "Stripe could not look up the deposit.").replace(
+    const message = String(error.message || "Stripe could not look up your deposit.").replace(
       /sk_(test|live)_[A-Za-z0-9]+/g,
       "[redacted]",
     );
@@ -45,7 +45,7 @@ export async function POST(request) {
   }
   const payment = paymentResult.data;
   if (!payment || payment.assessment_id !== assessmentId) {
-    return Response.json({ error: "This deposit does not match a payment you own." }, { status: 404 });
+    return Response.json({ error: "This deposit does not match a payment on your account." }, { status: 404 });
   }
 
   if (payment.status === "paid") {

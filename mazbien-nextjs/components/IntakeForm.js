@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  AI_EXPERIENCE_HINT,
   AI_LEVELS,
+  AI_LEVEL_LABELS,
   DEPARTMENTS,
   INDUSTRIES,
   MAX_ROLES,
@@ -14,14 +16,8 @@ import {
 import { intakeIsComplete, OUTCOME_WORD_LIMIT, PAIN_POINT_WORD_LIMIT, wordCount } from "@/lib/draftStore";
 import { useDraft } from "@/lib/draftContext";
 import PreviousStatus from "./PreviousStatus";
+import WorkflowStepper from "./WorkflowStepper";
 import ui from "./ui.module.css";
-
-const STEPS = [
-  { n: 1, title: "Organization" },
-  { n: 2, title: "Departments" },
-  { n: 3, title: "Roles" },
-  { n: 4, title: "Readiness" },
-];
 
 function stepFromParam(value) {
   const step = Number(value);
@@ -58,17 +54,17 @@ export default function IntakeForm() {
   const stepError = useMemo(() => {
     if (step === 1) {
       if (!draft.companyName.trim() || !draft.size) {
-        return "Company, industry, and size are required.";
+        return "Your company name, industry, and size are required.";
       }
       if (showOther && !draft.industry.trim()) {
         return "Enter the industry when Other is selected.";
       }
       if (!draft.industry.trim()) {
-        return "Company, industry, and size are required.";
+        return "Your company name, industry, and size are required.";
       }
     }
     if (step === 2 && draft.departments.length === 0) {
-      return "Select at least one department.";
+      return "Select at least one of your departments.";
     }
     if (step === 3) {
       const incompleteRole =
@@ -180,12 +176,25 @@ export default function IntakeForm() {
       return;
     }
     if (!intakeIsComplete(draft)) {
-      setError("Complete every required intake field before follow-up.");
+      setError("Complete every required intake field before follow-up (optional).");
       return;
     }
     setDraft((current) => ({ ...current, intakeStep: 4 }));
     router.push("/followup");
   }
+
+  const completedSteps = {
+    1: Boolean(draft.companyName.trim() && draft.industry.trim() && draft.size),
+    2: draft.departments.length > 0,
+    3:
+      draft.roles.length > 0 &&
+      draft.roles.every((role) => role.name.trim() && role.department) &&
+      (draft.departments || []).every((department) => draft.departmentExperience?.[department]),
+    4:
+      Boolean(draft.painPoints.trim() && draft.desiredOutcomes.trim()) &&
+      painWords <= PAIN_POINT_WORD_LIMIT &&
+      outcomeWords <= OUTCOME_WORD_LIMIT,
+  };
 
   const roleCount = draft.roles.length;
   if (!ready) return <p>Loading intake…</p>;
@@ -193,25 +202,17 @@ export default function IntakeForm() {
   return (
     <div className={ui.card}>
       <div className={ui.header}>
-        <h3>Client discovery intake</h3>
-        <span className={ui.badge}>Consultant workspace</span>
+        <h3>Your organization</h3>
       </div>
       <div className={ui.body}>
         <PreviousStatus draft={draft} />
-        <div className={ui.stepper}>
-          {STEPS.map((item) => (
-            <div key={item.n} className={item.n === step ? ui.stepOn : ui.step}>
-              <strong>Step {item.n}</strong>
-              {item.title}
-            </div>
-          ))}
-        </div>
+        <WorkflowStepper current={step} completed={completedSteps} />
 
         {step === 1 ? (
           <div className={ui.grid2}>
             <div className={ui.field}>
               <label className={ui.label} htmlFor="company">
-                Company name *
+                Your company name *
               </label>
               <input
                 id="company"
@@ -298,7 +299,7 @@ export default function IntakeForm() {
         {step === 3 ? (
           <>
             <p className={ui.hint} style={{ marginBottom: "0.75rem" }}>
-              {roleCount} / {MAX_ROLES} roles. Set each department’s AI experience, then add the roles you heard.
+              {roleCount} / {MAX_ROLES} roles. Set each department’s AI experience, then add the roles on your team.
             </p>
             {draft.departments.map((dept) => (
               <section key={dept} className={ui.deptBlock}>
@@ -314,10 +315,11 @@ export default function IntakeForm() {
                         onClick={() => setDepartmentExperience(dept, level)}
                         aria-pressed={draft.departmentExperience?.[dept] === level}
                       >
-                        {level}
+                        {AI_LEVEL_LABELS[level]}
                       </button>
                     ))}
                   </div>
+                  <p className={ui.hint}>{AI_EXPERIENCE_HINT}</p>
                 </div>
                 {draft.roles
                   .filter((role) => role.department === dept)
@@ -497,7 +499,7 @@ export default function IntakeForm() {
           Back
         </button>
         <button type="button" className={ui.btn} onClick={next}>
-          {step === 4 ? "Continue to follow-up" : "Next step"}
+          {step === 4 ? "Continue to follow-up (optional)" : "Next step"}
         </button>
       </div>
     </div>

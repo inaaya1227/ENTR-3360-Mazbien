@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchAssessmentForEdit, fetchAssessmentHistory, statusLabel, tierLabel } from "@/lib/assessments";
+import { depositStatusLabel } from "@/lib/deposit";
 import { useDraft } from "@/lib/draftContext";
 import ui from "./ui.module.css";
 
@@ -39,7 +40,7 @@ export default function HistoryTable() {
   return (
     <div className={ui.card}>
       <div className={ui.header}>
-        <h3>Your assessments</h3>
+        <h3>Assessments on your account</h3>
       </div>
       <div className={ui.body} style={{ padding: 0 }}>
         {warning ? (
@@ -55,9 +56,9 @@ export default function HistoryTable() {
         <table className={ui.table}>
           <thead>
             <tr>
-              <th>Company</th>
+              <th>Organization</th>
               <th>Industry</th>
-              <th>Tier</th>
+              <th>Package tier</th>
               <th>Status</th>
               <th>Deposit</th>
               <th>Previous status</th>
@@ -72,7 +73,7 @@ export default function HistoryTable() {
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={8}>No assessments yet. Send For Review from the dashboard to store one.</td>
+                <td colSpan={8}>No assessments yet. Send For Review from your recommendation to store one.</td>
               </tr>
             ) : (
               rows.map((row) => (
@@ -81,7 +82,7 @@ export default function HistoryTable() {
                   <td>{row.industry}</td>
                   <td>{tierLabel(row.tier)}</td>
                   <td>{statusLabel(row.status)}</td>
-                  <td>{row.deposit_status || "—"}</td>
+                  <td>{depositStatusLabel(row.deposit_status) || "—"}</td>
                   <td>{statusLabel(row.previous_status)}</td>
                   <td>{row.created_at ? new Date(row.created_at).toLocaleDateString() : "—"}</td>
                   <td>

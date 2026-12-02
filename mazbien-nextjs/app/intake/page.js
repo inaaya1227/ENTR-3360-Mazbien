@@ -6,8 +6,8 @@ export default function IntakePage() {
   return (
     <AppShell
       eyebrow="Workflow 01"
-      title="Discovery intake"
-      lede="Capture the client conversation as structured inputs. Validation is required before follow-up questions are generated."
+      title="Tell us about your organization"
+      lede="Tell us about your organization. Follow-up questions are optional after this."
     >
       <Suspense fallback={<p>Loading intake…</p>}>
         <IntakeForm />

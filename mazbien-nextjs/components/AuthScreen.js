@@ -120,15 +120,15 @@ export default function AuthScreen({ mode, embedded = false }) {
           </div>
         ) : (
           <div className={ui.header}>
-            <h3>{isSignup ? "Create consultant account" : "Sign in"}</h3>
+            <h3>{isSignup ? "Create your account" : "Sign in"}</h3>
           </div>
         )}
         <form onSubmit={onSubmit}>
           <div className={ui.body}>
             <p className={ui.hint} style={{ marginBottom: "1rem" }}>
               {isSignup
-                ? "Email and password are stored with Supabase Auth. Assessments you send for review are tied to this account."
-                : "Sign in to continue an intake, follow-up, or dashboard draft."}
+                ? "Email and password are stored with Supabase Auth. Assessments you send for review stay on this account."
+                : "Sign in to continue telling us about your organization."}
             </p>
             {!isSupabaseConfigured() ? (
               <div className={ui.callout}>

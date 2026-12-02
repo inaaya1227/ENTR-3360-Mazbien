@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   SUMMARY_SYSTEM_PROMPT,
   SUMMARY_UNAVAILABLE,
+  factsForModel,
   normalizeHandSummary,
   reviewModelSummary,
   templateSummary,
@@ -137,7 +138,7 @@ export async function POST(request) {
       return Response.json({ error: "The summary could not be saved." }, { status: 500 });
     }
     if (!existing.data) {
-      return Response.json({ error: "That assessment is not available for this consultant." }, { status: 404 });
+      return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
     }
     const saved = await saveSummary(
       supabase,
@@ -148,7 +149,7 @@ export async function POST(request) {
     );
     if (!saved.ok) {
       return Response.json(
-        { error: saved.missing ? "That assessment is not available for this consultant." : "The summary could not be saved." },
+        { error: saved.missing ? "That assessment is not on your account." : "The summary could not be saved." },
         { status: saved.missing ? 404 : 500 },
       );
     }
@@ -169,7 +170,7 @@ export async function POST(request) {
     return Response.json({ error: "The summary could not be saved." }, { status: 500 });
   }
   if (!assessmentResult.data) {
-    return Response.json({ error: "That assessment is not available for this consultant." }, { status: 404 });
+    return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
   }
 
   const rolesResult = await supabase
@@ -228,11 +229,12 @@ export async function POST(request) {
   };
 
   const prices = addonPrices(addonRowsResult.data, assessment.selected_addons);
+  const displayFacts = factsForModel(facts);
   let summary = null;
-  if (model) summary = await draftFromModel(facts, prices, model);
+  if (model) summary = await draftFromModel(displayFacts, prices, model);
   else console.error(0, "OPENROUTER_MODEL is not set");
   const fallback = !summary;
-  if (!summary) summary = templateSummary(facts);
+  if (!summary) summary = templateSummary(displayFacts);
 
   const saved = await saveSummary(supabase, assessmentId, summary, "draft", summary.ai_generated ? model : null);
   if (!saved.ok) {
@@ -240,7 +242,7 @@ export async function POST(request) {
       {
         summary,
         fallback,
-        message: saved.missing ? "That assessment is not available for this consultant." : "The summary could not be saved.",
+        message: saved.missing ? "That assessment is not on your account." : "The summary could not be saved.",
       },
       { status: saved.missing ? 404 : 200 },
     );

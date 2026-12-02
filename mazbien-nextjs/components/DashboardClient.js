@@ -19,6 +19,7 @@ import { useDraft } from "@/lib/draftContext";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { buildChecklist, buildPathways, buildProposalSummary } from "@/lib/pathways";
 import { allDepartmentReadiness } from "@/lib/readiness";
+import { depositStatusLabel } from "@/lib/deposit";
 import { resolveDisplayTier, scoreAssessment } from "@/lib/scoring";
 import PreviousStatus from "./PreviousStatus";
 import ScheduleSessions from "./ScheduleSessions";
@@ -183,7 +184,7 @@ export default function DashboardClient() {
     const session = supabase ? (await supabase.auth.getSession()).data.session : null;
     if (!session?.access_token) {
       setDrafting(false);
-      setAiError("Sign in again before drafting a proposal.");
+      setAiError("Sign in again before drafting the training delivery plan.");
       return;
     }
 
@@ -220,7 +221,7 @@ export default function DashboardClient() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setAiError(data.error || "OpenRouter could not draft the proposal.");
+        setAiError(data.error || "OpenRouter could not draft the training delivery plan.");
         return;
       }
       setAiDraft({ source: summary, text: data.summary || "" });
@@ -237,7 +238,7 @@ export default function DashboardClient() {
       "Sign in again before drafting a summary.",
       "Send the assessment id as JSON.",
       "Send a saved assessment id.",
-      "That assessment is not available for this consultant.",
+      "That assessment is not on your account.",
       "Send the summary as overview and roles.",
       "The summary could not be saved.",
     ]);
@@ -285,7 +286,7 @@ export default function DashboardClient() {
     setSummaryMessage("");
     try {
       if (!draft.assessmentId) {
-        setSummaryMessage("Send For Review first. The summary is drafted from the saved assessment.");
+        setSummaryMessage("Send For Review first. The summary is drafted from what you saved.");
         return;
       }
       const result = await postSummary({ assessmentId: draft.assessmentId });
@@ -300,7 +301,7 @@ export default function DashboardClient() {
     setSummaryMessage("");
     try {
       if (!draft.assessmentId) {
-        setSummaryMessage("Send For Review first. The summary is drafted from the saved assessment.");
+        setSummaryMessage("Send For Review first. The summary is drafted from what you saved.");
         return;
       }
       const result = await postSummary({ assessmentId: draft.assessmentId, action, summary: summaryForm });
@@ -325,8 +326,10 @@ export default function DashboardClient() {
       assessmentId: result.id || draft.assessmentId,
     });
     setModalOpen(false);
-    const saved = result.updated ? "Updated the existing review record." : "Marked sent for review.";
-    setMessage(result.warning ? `${saved} ${result.warning}` : `${saved} Nothing was billed or sent to the client.`);
+    const saved = result.updated
+      ? "Updated your assessment. Your Mazbien consultant will check it. Nothing was billed."
+      : "Sent for review. Your Mazbien consultant will check it. Nothing was billed.";
+    setMessage(result.warning ? `${saved} ${result.warning}` : saved);
     router.push("/history");
   }
 
@@ -337,7 +340,7 @@ export default function DashboardClient() {
       const supabase = getSupabaseClient();
       const session = supabase ? (await supabase.auth.getSession()).data.session : null;
       if (!session?.access_token) {
-        setDepositError("Sign in again before collecting a deposit.");
+        setDepositError("Sign in again before paying your deposit.");
         return;
       }
       const response = await fetch("/api/payments/checkout", {
@@ -350,7 +353,7 @@ export default function DashboardClient() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.url) {
-        setDepositError(data.error || "Stripe could not start the deposit.");
+        setDepositError(data.error || "Stripe could not start your deposit.");
         return;
       }
       window.location.assign(data.url);
@@ -369,9 +372,9 @@ export default function DashboardClient() {
     return (
       <div className={ui.card}>
         <div className={ui.body}>
-          <p>No complete intake found. Start with discovery, then follow-up.</p>
+          <p>No answers yet. Tell us about your organization first. Follow-up questions are optional.</p>
           <button type="button" className={ui.btn} style={{ marginTop: "1rem" }} onClick={() => router.push("/intake")}>
-            Go to intake
+            Tell us about your organization
           </button>
         </div>
       </div>
@@ -380,12 +383,15 @@ export default function DashboardClient() {
 
   return (
     <>
+      <p className={ui.callout}>
+        This is your draft recommendation. Send it for review and your Mazbien consultant will check it before it is final.
+      </p>
       <div className={ui.tabs}>
         <button type="button" className={tab === "client" ? ui.tabOn : ui.tab} onClick={() => setTab("client")}>
-          Client recommendation
+          Your recommendation (draft)
         </button>
         <button type="button" className={tab === "delivery" ? ui.tabOn : ui.tab} onClick={() => setTab("delivery")}>
-          Internal delivery plan
+          Your training delivery plan
         </button>
       </div>
 
@@ -401,8 +407,8 @@ export default function DashboardClient() {
                   {copy.name} · {copy.title}
                 </h3>
                 <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
-                  {draft.companyName} · score {scoring.total} · recommended {scoring.copy.name}
-                  {draft.premiumOverride ? " · Premium override on" : ""}
+                  {draft.companyName} · Your training need score {scoring.total} · recommended {scoring.copy.name}
+                  {draft.premiumOverride ? " · Custom package flagged" : ""}
                 </p>
               </div>
               <span className={ui.badge}>{quote.totalLabel}</span>
@@ -415,7 +421,7 @@ export default function DashboardClient() {
               <div style={{ marginTop: "1rem", display: "grid", gap: "0.45rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
                   <span>
-                    {copy.name} base{draft.premiumOverride ? " · Premium override" : ""}
+                    {copy.name} base{draft.premiumOverride ? " · Custom package" : ""}
                   </span>
                   <span>{quote.baseLabel}</span>
                 </div>
@@ -426,7 +432,7 @@ export default function DashboardClient() {
                   </div>
                 ))}
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
-                  <strong>Total</strong>
+                  <strong>Your estimated price</strong>
                   <strong>{quote.totalLabel}</strong>
                 </div>
               </div>
@@ -437,11 +443,11 @@ export default function DashboardClient() {
             <div className={ui.header}>
               <h3>Recommendation summary</h3>
               {summaryStatus === "draft" || summaryStatus === "approved" ? (
-                <span className={ui.badge}>{summaryStatus === "approved" ? "Approved" : "Draft"}</span>
+                <span className={ui.badge}>{summaryStatus === "approved" ? "Final" : "Draft"}</span>
               ) : null}
             </div>
             <div className={ui.body}>
-              <p className={ui.hint}>The tier, score, and price above stay on the rule engine. Edits here do not change them.</p>
+              <p className={ui.hint}>Your package, your training need score, and your price stay as calculated. Edits here do not change them.</p>
               <label className={ui.label} style={{ display: "block", marginTop: "0.85rem" }}>
                 Overview
                 <textarea
@@ -478,7 +484,7 @@ export default function DashboardClient() {
               ) : null}
             </div>
             <div className={ui.footer}>
-              <span className={ui.hint}>Uses the saved assessment. Approve keeps this text and marks it approved.</span>
+              <span className={ui.hint}>Uses what you saved. Mark summary final keeps this text.</span>
               <button type="button" className={ui.btnSecondary} disabled={summarizing || summarySaving} onClick={draftSummaryWithAi}>
                 {summarizing ? "Drafting…" : "Draft summary with AI"}
               </button>
@@ -486,36 +492,43 @@ export default function DashboardClient() {
                 {summarySaving ? "Saving…" : "Save draft"}
               </button>
               <button type="button" className={ui.btn} disabled={summarizing || summarySaving} onClick={() => saveSummary("approve")}>
-                Approve
+                Mark summary final
               </button>
             </div>
           </div>
 
-          {draft.status === "sent_for_review" && draft.assessmentId ? (
-            <div className={ui.card} style={{ marginBottom: "1rem" }}>
-              <div className={ui.header}>
-                <h3>Deposit</h3>
-              </div>
-              <div className={ui.body}>
-                <p className={ui.hint}>
-                  Deposit status: {payment?.status || "none"}. The tier, score, and quote stay on the rule engine.
-                </p>
-                {depositError ? (
-                  <p className={ui.error} style={{ marginTop: "0.75rem" }}>
-                    {depositError}
+          <div className={ui.card} style={{ marginBottom: "1rem" }}>
+            <div className={ui.header}>
+              <h3>Pay your deposit (test mode)</h3>
+            </div>
+            <div className={ui.body}>
+              {draft.status === "sent_for_review" && draft.assessmentId ? (
+                <>
+                  <p className={ui.hint}>
+                    {depositStatusLabel(payment?.status) ||
+                      "Deposit not paid yet. Your package, training need score, and price stay as calculated."}
                   </p>
-                ) : null}
-              </div>
-              {payment?.status === "paid" ? null : (
-                <div className={ui.footer}>
-                  <span className={ui.hint}>Stripe test mode. Nothing is billed in live mode.</span>
-                  <button type="button" className={ui.btnSecondary} disabled={depositing} onClick={collectDeposit}>
-                    {depositing ? "Opening Stripe…" : "Collect deposit (test mode)"}
-                  </button>
-                </div>
+                  {depositError ? (
+                    <p className={ui.error} style={{ marginTop: "0.75rem" }}>
+                      {depositError}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <p className={ui.hint}>You can pay after you send this for review.</p>
               )}
             </div>
-          ) : null}
+            {draft.status === "sent_for_review" && draft.assessmentId && payment?.status !== "paid" ? (
+              <div className={ui.footer} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                <button type="button" className={ui.btnSecondary} disabled={depositing} onClick={collectDeposit}>
+                  {depositing ? "Opening Stripe…" : "Pay your deposit (test mode)"}
+                </button>
+                <span className={ui.hint}>
+                  You enter your card on Stripe's secure page. Nothing is charged in test mode.
+                </span>
+              </div>
+            ) : null}
+          </div>
 
           {draft.status === "sent_for_review" && draft.assessmentId ? (
             <ScheduleSessions
@@ -527,7 +540,7 @@ export default function DashboardClient() {
           <div className={ui.grid2} style={{ marginBottom: "1rem" }}>
             <div className={ui.card}>
               <div className={ui.header}>
-                <h3>AI readiness radar</h3>
+                <h3>Your team's AI readiness</h3>
                 <select
                   className={ui.select}
                   style={{ width: "auto" }}
@@ -542,12 +555,19 @@ export default function DashboardClient() {
                 </select>
               </div>
               <div className={ui.body}>
-                {selectedDept ? <ReadinessRadar axes={selectedDept.axes} /> : <p>Select departments in intake.</p>}
+                {selectedDept ? (
+                  <>
+                    <ReadinessRadar axes={selectedDept.axes} />
+                    <p className={ui.hint}>Higher on this chart means more ready.</p>
+                  </>
+                ) : (
+                  <p>Choose your departments first.</p>
+                )}
               </div>
             </div>
             <div className={ui.card}>
               <div className={ui.header}>
-                <h3>Why this tier?</h3>
+                <h3>How your package was chosen</h3>
               </div>
               <div className={ui.body} style={{ padding: 0 }}>
                 <table className={ui.table}>
@@ -570,7 +590,7 @@ export default function DashboardClient() {
                     ))}
                     <tr>
                       <td colSpan={3}>
-                        <strong>Total · Silver ≥ {scoring.thresholds.silver}, Gold ≥ {scoring.thresholds.gold}</strong>
+                        <strong>Your training need score · Silver ≥ {scoring.thresholds.silver}, Gold ≥ {scoring.thresholds.gold}</strong>
                       </td>
                       <td>
                         <strong>{scoring.total}</strong>
@@ -578,8 +598,11 @@ export default function DashboardClient() {
                     </tr>
                   </tbody>
                 </table>
+                <p className={ui.hint} style={{ padding: "0.75rem 1rem 0" }}>
+                  A higher score means more training would help.
+                </p>
                 <p className={ui.hint} style={{ padding: "0.75rem 1rem" }}>
-                  Premium is never auto-assigned. Use the override below for custom enterprise scoping.
+                  Need a custom package? Flag it and your Mazbien consultant will scope it with you.
                 </p>
               </div>
             </div>
@@ -587,7 +610,7 @@ export default function DashboardClient() {
 
           <div className={ui.card} style={{ marginBottom: "1rem" }}>
             <div className={ui.header}>
-              <h3>Role-based training pathways</h3>
+              <h3>Recommended training for each role</h3>
             </div>
             <div className={ui.body}>
               {pathways.map((pathway) => (
@@ -609,16 +632,15 @@ export default function DashboardClient() {
 
           <div className={ui.card} style={{ marginBottom: "1rem" }}>
             <div className={ui.header}>
-              <h3>Add-ons</h3>
+              <h3>Optional extras (the price updates as you choose)</h3>
               <span className={ui.badge}>{selectedAddons.length} selected</span>
             </div>
             <div className={ui.body}>
               <p className={ui.hint} style={{ marginBottom: "0.9rem" }}>
-                Suggested items start checked. Each selected add-on is added to the tier price. Premium replaces the tier
-                range and still adds these prices. Send For Review saves the same total.
+                Suggested extras start checked. Each one you choose is added to the price. Send For Review saves the same total.
               </p>
               {catalogError ? <p className={ui.hint}>{catalogError}</p> : null}
-              {catalog === null ? <p className={ui.hint}>Loading add-ons…</p> : null}
+              {catalog === null ? <p className={ui.hint}>Loading optional extras…</p> : null}
               {orderedCatalog.map((addon) => {
                 const suggested = suggestedIds.has(addon.id);
                 return (
@@ -650,7 +672,7 @@ export default function DashboardClient() {
                   <span style={{ flex: 1 }}>
                     <strong>{addon.name}</strong> <span className={ui.badge}>{formatAddonPrice(addon.price)}</span>{" "}
                     <span className={ui.badge}>Custom</span>
-                    <div className={ui.hint}>Added for this client.</div>
+                    <div className={ui.hint}>Added for your team.</div>
                   </span>
                   <button type="button" className={ui.btnSecondary} onClick={() => removeCustomAddon(addon.id)}>
                     Remove
@@ -701,7 +723,7 @@ export default function DashboardClient() {
 
           <div className={ui.card}>
             <div className={ui.header}>
-              <h3>Consultant notes and overrides</h3>
+              <h3>Notes for your Mazbien consultant (optional)</h3>
             </div>
             <div className={ui.body}>
               <label className={ui.field}>
@@ -711,27 +733,27 @@ export default function DashboardClient() {
                     checked={draft.premiumOverride}
                     onChange={(event) => persist({ ...draft, premiumOverride: event.target.checked })}
                   />{" "}
-                  Flag Premium (manual enterprise scoping)
+                  Flag a custom package
                 </span>
-                <span className={ui.hint}>Does not change the explainable Bronze/Silver/Gold score.</span>
+                <span className={ui.hint}>Does not change your training need score.</span>
               </label>
               <div className={ui.field}>
                 <label className={ui.label} htmlFor="notes">
-                  Consultant notes
+                  Notes for your Mazbien consultant (optional)
                 </label>
                 <textarea
                   id="notes"
                   className={ui.textarea}
                   value={draft.consultantNotes}
                   onChange={(event) => persist({ ...draft, consultantNotes: event.target.value })}
-                  placeholder="Override rationale, client politics, or scope caveats..."
+                  placeholder="Anything you want your Mazbien consultant to know."
                 />
               </div>
             </div>
             <div className={ui.footer}>
               <span className={ui.hint}>
-                Send For Review saves this assessment. A test-mode deposit can be collected after that. Nothing is
-                emailed to the client.
+                Send For Review saves this assessment. Your Mazbien consultant will check it. You can then pay a
+                test-mode deposit. Nothing is emailed.
               </span>
               <button type="button" className={ui.btnBrass} disabled={catalog === null} onClick={() => setModalOpen(true)}>
                 Send For Review
@@ -743,7 +765,7 @@ export default function DashboardClient() {
         <>
           <div className={ui.card} style={{ marginBottom: "1rem" }}>
             <div className={ui.header}>
-              <h3>Module sequencing by priority</h3>
+              <h3>Your training, in priority order</h3>
             </div>
             <div className={ui.body}>
               {["High", "Medium", "Low"].map((priority) => (
@@ -769,14 +791,14 @@ export default function DashboardClient() {
           </div>
           <div className={ui.card} style={{ marginBottom: "1rem" }}>
             <div className={ui.header}>
-              <h3>Proposal summary</h3>
+              <h3>Summary of your plan</h3>
             </div>
             <div className={ui.body}>
               <p>{summary}</p>
               {aiDraft?.source === summary && aiDraft.text ? (
                 <>
                   <p className={ui.hint} style={{ marginTop: "1rem" }}>
-                    OpenRouter draft. The score and tier still come from the rule engine.
+                    Draft written for your organization. Your training need score and package stay as calculated.
                   </p>
                   <p>{aiDraft.text}</p>
                 </>
@@ -788,7 +810,7 @@ export default function DashboardClient() {
               ) : null}
             </div>
             <div className={ui.footer}>
-              <span className={ui.hint}>Uses the current assessment. This draft is not stored on the review record.</span>
+              <span className={ui.hint}>Uses what you have entered. This draft is not saved on the assessment.</span>
               <button type="button" className={ui.btnSecondary} disabled={drafting} onClick={draftWithOpenRouter}>
                 {drafting ? "Drafting…" : "Draft with OpenRouter"}
               </button>
@@ -796,7 +818,7 @@ export default function DashboardClient() {
           </div>
           <div className={ui.card}>
             <div className={ui.header}>
-              <h3>Implementation checklist</h3>
+              <h3>Before training starts: your checklist</h3>
             </div>
             <div className={ui.body}>
               {checklist.map((item) => (
@@ -816,8 +838,9 @@ export default function DashboardClient() {
               ))}
             </div>
             <div className={ui.footer}>
+              <span className={ui.hint}>Your Mazbien consultant will check it.</span>
               <button type="button" className={ui.btnSecondary} onClick={() => router.push("/followup")}>
-                Re-edit follow-up
+                Edit your follow-up answers
               </button>
               <button type="button" className={ui.btnBrass} disabled={catalog === null} onClick={() => setModalOpen(true)}>
                 Send For Review
@@ -838,20 +861,19 @@ export default function DashboardClient() {
             </div>
             <div className={ui.body}>
               <div className={ui.callout}>
-                This finalizes the draft for senior partner review. It does not trigger billing or send anything to the
-                client.
+                Your Mazbien consultant will check it. This does not charge you or email anyone.
               </div>
               <p>
-                <strong>Client:</strong> {draft.companyName}
+                <strong>Your organization:</strong> {draft.companyName}
               </p>
               <p>
-                <strong>Tier:</strong> {copy.name} — {copy.title}
+                <strong>Package tier:</strong> {copy.name} — {copy.title}
               </p>
               <p>
                 <strong>Roles:</strong> {draft.roles.length}
               </p>
               <p>
-                <strong>Quoted total:</strong> {quote.totalLabel}
+                <strong>Your estimated price:</strong> {quote.totalLabel}
               </p>
               {quote.lines.map((line) => (
                 <p key={line.id}>
@@ -859,7 +881,7 @@ export default function DashboardClient() {
                 </p>
               ))}
               <p>
-                <strong>Add-ons:</strong>{" "}
+                <strong>Optional extras:</strong>{" "}
                 {selectedAddons.length ? selectedAddons.map((item) => item.name).join(", ") : "None selected"}
               </p>
             </div>
@@ -868,7 +890,7 @@ export default function DashboardClient() {
                 Cancel
               </button>
               <button type="button" className={ui.btn} disabled={saving} onClick={confirmSend}>
-                {saving ? "Saving..." : "Mark sent for review"}
+                {saving ? "Saving..." : "Send For Review"}
               </button>
             </div>
           </div>

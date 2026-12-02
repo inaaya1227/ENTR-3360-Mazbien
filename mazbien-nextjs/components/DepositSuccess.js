@@ -16,7 +16,7 @@ function formatMoney(cents, currency) {
 function DepositSuccessInner() {
   const params = useSearchParams();
   const sessionId = params.get("session_id") || "";
-  const [message, setMessage] = useState("Checking the deposit with Stripe…");
+  const [message, setMessage] = useState("Checking your deposit with Stripe…");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -30,7 +30,7 @@ function DepositSuccessInner() {
       const supabase = getSupabaseClient();
       const session = supabase ? (await supabase.auth.getSession()).data.session : null;
       if (!session?.access_token) {
-        setError("Sign in again to confirm this deposit.");
+        setError("Sign in again to confirm your deposit.");
         setMessage("");
         return;
       }
@@ -46,7 +46,7 @@ function DepositSuccessInner() {
         const data = await response.json().catch(() => ({}));
         if (cancelled) return;
         if (!response.ok) {
-          setError(data.error || "The deposit could not be confirmed.");
+          setError(data.error || "Your deposit could not be confirmed.");
           setMessage("");
           return;
         }
@@ -66,7 +66,11 @@ function DepositSuccessInner() {
   }, [sessionId]);
 
   return (
-    <AppShell eyebrow="Payments" title="Deposit" lede="Test-mode Checkout. This does not change the tier, score, or quote.">
+    <AppShell
+      eyebrow="Payments"
+      title="Deposit paid"
+      lede="You completed Stripe Checkout in test mode. This does not change your package, your training need score, or your price."
+    >
       <div className={ui.card}>
         <div className={ui.body}>
           {message ? <p>{message}</p> : null}
@@ -79,7 +83,7 @@ function DepositSuccessInner() {
 
 export default function DepositSuccess() {
   return (
-    <Suspense fallback={<p>Checking the deposit…</p>}>
+    <Suspense fallback={<p>Checking your deposit…</p>}>
       <DepositSuccessInner />
     </Suspense>
   );

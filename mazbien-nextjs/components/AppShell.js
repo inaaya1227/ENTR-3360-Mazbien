@@ -10,10 +10,10 @@ import { useSession } from "@/lib/useSession";
 import styles from "./AppShell.module.css";
 
 const LINKS = [
-  { href: "/intake", label: "Discovery Intake", icon: ClipboardList },
-  { href: "/followup", label: "Adaptive Follow-up", icon: MessageSquareText },
-  { href: "/dashboard", label: "Consultant Dashboard", icon: LayoutDashboard },
-  { href: "/history", label: "Assessment History", icon: History },
+  { href: "/intake", label: "Your organization", icon: ClipboardList },
+  { href: "/followup", label: "Follow-up (optional)", icon: MessageSquareText },
+  { href: "/dashboard", label: "Your recommendation", icon: LayoutDashboard },
+  { href: "/history", label: "Your assessments", icon: History },
 ];
 
 function AppShellInner({ children, eyebrow, title, lede }) {
@@ -63,7 +63,7 @@ function AppShellInner({ children, eyebrow, title, lede }) {
         </nav>
         <div className={styles.consultant}>
           <strong>{session.user.email}</strong>
-          Signed in · internal use only
+          Signed in
           <button type="button" className={styles.signOut} onClick={signOut}>
             Sign Out
           </button>

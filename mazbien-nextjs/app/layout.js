@@ -16,7 +16,7 @@ const serif = Fraunces({
 export const metadata = {
   title: "Mazbien — AI Training Needs Assessment",
   description:
-    "Mazbien is an AI training needs assessment consultancy. Consultants sign in to prepare role-specific training recommendations.",
+    "Sign in to tell us about your team and get a draft training recommendation. Your Mazbien consultant checks it after you send it for review.",
 };
 
 export default function RootLayout({ children }) {

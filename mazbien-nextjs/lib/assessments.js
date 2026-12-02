@@ -7,7 +7,7 @@ import { getSupabaseClient, isSupabaseConfigured } from "./supabaseClient";
 const STATUS_LABELS = {
   draft: "Draft",
   in_review: "In review",
-  sent_for_review: "Sent for review",
+  sent_for_review: "Waiting for your Mazbien consultant",
 };
 
 export function statusLabel(status) {
@@ -18,7 +18,7 @@ export function statusLabel(status) {
 export async function fetchAddonCatalog() {
   const supabase = getSupabaseClient();
   if (!supabase) {
-    return { ok: false, rows: [], error: "Supabase is not configured, so add-ons cannot be loaded." };
+    return { ok: false, rows: [], error: "Optional extras cannot be loaded right now." };
   }
   const { data, error } = await supabase
     .from("addons")
@@ -44,7 +44,7 @@ export async function saveAssessmentForReview({ draft, scoring, displayTier, pat
   if (supabase) {
     const { data: userResult, error: userError } = await supabase.auth.getUser();
     if (userError || !userResult?.user) {
-      return { ok: false, error: "Sign in before sending for review." };
+      return { ok: false, error: "Sign in before you send this for review." };
     }
     userId = userResult.user.id;
   }
@@ -93,7 +93,7 @@ export async function saveAssessmentForReview({ draft, scoring, displayTier, pat
       source: "local",
       updated: Boolean(draft.assessmentId),
       warning:
-        "Supabase env vars are missing. The review packet was saved on this device only. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then run supabase/schema.sql.",
+        "Supabase env vars are missing. The assessment was saved on this device only. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then run supabase/schema.sql.",
       id: localRecord.id,
     };
   }
@@ -296,7 +296,7 @@ export function draftFromAssessment(row, catalog = []) {
 export async function fetchAssessmentForEdit(id) {
   const supabase = getSupabaseClient();
   if (!supabase) {
-    return { ok: false, error: "Supabase is not configured, so this assessment cannot be opened." };
+    return { ok: false, error: "This assessment cannot be opened right now." };
   }
   const [catalogResult, assessmentResult] = await Promise.all([
     fetchAddonCatalog(),

@@ -5,7 +5,7 @@ export const ADDON_CATALOG = [
     id: "change-office-hours",
     name: "Change-management office hours",
     detail: "Weekly working sessions for teams that are new to AI.",
-    why: "A department reports no AI experience — adoption risk is the binding constraint, not content volume.",
+    why: "A department reports Low AI experience — adoption risk is the binding constraint, not content volume.",
     price: 4500,
   },
   {
@@ -19,7 +19,7 @@ export const ADDON_CATALOG = [
     id: "train-the-trainer",
     name: "Train-the-trainer cascade",
     detail: "Internal trainers who can teach the next cohort.",
-    why: "Headcount tier is too large for a single consultant-led cohort.",
+    why: "Your organization is too large for a single training cohort.",
     price: 8500,
   },
   {

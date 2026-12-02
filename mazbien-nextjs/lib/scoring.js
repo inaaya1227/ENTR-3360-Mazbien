@@ -1,4 +1,4 @@
-import { TIER_COPY } from "./catalog";
+import { TIER_COPY, aiExperienceLabel } from "./catalog";
 
 const EXPERIENCE_WEIGHT = {
   None: 24,
@@ -16,7 +16,9 @@ export function scoreAssessment({ roles = [], departments = [], departmentExperi
     ? Math.round(knownLevels.reduce((sum, level) => sum + EXPERIENCE_WEIGHT[level], 0) / knownLevels.length)
     : EXPERIENCE_WEIGHT.Some;
   const experienceValue = departments.length
-    ? departments.map((department) => `${department}: ${departmentExperience[department] || "—"}`).join(", ")
+    ? departments
+        .map((department) => `${department}: ${aiExperienceLabel(departmentExperience[department])}`)
+        .join(", ")
     : "—";
   const rolePoints = Math.min(roleCount, 10) * 6;
   const deptPoints = Math.min(deptCount, 5) * 8;
@@ -42,7 +44,7 @@ export function scoreAssessment({ roles = [], departments = [], departmentExperi
     {
       input: "AI experience",
       value: experienceValue,
-      rule: "Average of department weights (None 24 / Some 12 / Advanced 4)",
+      rule: "Average of department weights (Low 24 / Medium 12 / High 4)",
       points: experiencePoints,
     },
   ];

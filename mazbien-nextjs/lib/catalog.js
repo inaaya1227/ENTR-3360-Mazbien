@@ -58,6 +58,19 @@ export const TOOLS = [
 
 export const AI_LEVELS = ["None", "Some", "Advanced"];
 
+export const AI_LEVEL_LABELS = {
+  None: "Low",
+  Some: "Medium",
+  Advanced: "High",
+};
+
+export const AI_EXPERIENCE_HINT =
+  "Low is little or no use, Medium is some regular use, High is everyday use.";
+
+export function aiExperienceLabel(level) {
+  return AI_LEVEL_LABELS[level] || level || "—";
+}
+
 export const TIER_COPY = {
   bronze: {
     name: "Bronze",
@@ -89,7 +102,7 @@ export const TIER_COPY = {
   premium: {
     name: "Premium",
     title: "Manual Enterprise Scoping",
-    tagline: "Custom configuration — never auto-assigned. Consultant-flagged only.",
+    tagline: "Need a custom package? Flag it and your Mazbien consultant will scope it with you.",
     price: "Custom scoped",
     duration: "By engagement design",
   },

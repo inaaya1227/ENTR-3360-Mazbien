@@ -19,7 +19,7 @@ const UNAVAILABLE = "Google Calendar could not be reached. You can keep working 
 async function authorizedPost(url, body) {
   const supabase = getSupabaseClient();
   const session = supabase ? (await supabase.auth.getSession()).data.session : null;
-  if (!session?.access_token) return { ok: false, error: "Sign in again before scheduling." };
+  if (!session?.access_token) return { ok: false, error: "Sign in again before booking your training." };
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -176,13 +176,13 @@ export default function ScheduleSessions({ assessmentId, modules }) {
       setErrors(result.errors?.length ? result.errors : [result.error]);
       return;
     }
-    setMessage("Sessions are on the calendar.");
+    setMessage("Your sessions are booked.");
   }
 
   return (
     <div className={ui.card} style={{ marginBottom: "1rem" }}>
       <div className={ui.header}>
-        <h3>Schedule training sessions</h3>
+        <h3>Book your training sessions</h3>
       </div>
       <div className={ui.body}>
         <p className={ui.hint}>
@@ -305,7 +305,7 @@ export default function ScheduleSessions({ assessmentId, modules }) {
         )}
       </div>
       <div className={ui.footer}>
-        <span className={ui.hint}>Events use the company name and module name only.</span>
+        <span className={ui.hint}>Each booking uses your organization name and the training name.</span>
         {confirming ? (
           <button type="button" className={ui.btn} disabled={creating || !pending.length} onClick={createSessions}>
             {creating ? "Creating…" : "Confirm and create sessions"}

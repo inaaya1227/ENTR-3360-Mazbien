@@ -82,8 +82,8 @@ export async function createTrainingEvent({ companyName, moduleName, startsAt, e
       {
         calendarId: client.calendarId,
         requestBody: {
-          summary: `${companyName} — ${moduleName}`,
-          description: `${companyName}: ${moduleName}`,
+          summary: `Training — ${companyName}: ${moduleName}`,
+          description: `Organization: ${companyName}. Training: ${moduleName}.`,
           start: { dateTime: startsAt, timeZone: "America/Edmonton" },
           end: { dateTime: endsAt, timeZone: "America/Edmonton" },
         },

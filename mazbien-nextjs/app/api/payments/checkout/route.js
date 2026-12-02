@@ -14,7 +14,7 @@ export async function POST(request) {
   const token = bearerToken(request);
   const supabase = userClientFromRequest(request);
   if (!supabase || !(await requireUser(supabase, token))) {
-    return Response.json({ error: "Sign in before collecting a deposit." }, { status: 401 });
+    return Response.json({ error: "Sign in before paying your deposit." }, { status: 401 });
   }
 
   let body;
@@ -31,7 +31,7 @@ export async function POST(request) {
 
   const assessmentResult = await supabase
     .from("assessments")
-    .select("id, tier, status")
+    .select("id, company_name, tier, status")
     .eq("id", assessmentId)
     .maybeSingle();
   if (assessmentResult.error) {
@@ -39,15 +39,15 @@ export async function POST(request) {
   }
   const assessment = assessmentResult.data;
   if (!assessment) {
-    return Response.json({ error: "That assessment is not available for this consultant." }, { status: 404 });
+    return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
   }
   if (assessment.status !== "sent_for_review") {
-    return Response.json({ error: "A deposit can be collected only after Send For Review." }, { status: 409 });
+    return Response.json({ error: "You can pay a deposit only after you send this for review." }, { status: 409 });
   }
 
   const tierLow = tierRangeLowDollars(assessment.tier);
   if (tierLow == null) {
-    return Response.json({ error: "This tier has no fixed price, so a deposit cannot be calculated." }, { status: 400 });
+    return Response.json({ error: "This package has no fixed price, so a deposit cannot be calculated." }, { status: 400 });
   }
 
   const addonResult = await supabase
@@ -70,7 +70,7 @@ export async function POST(request) {
     session = await stripe.checkout.sessions.create({
       mode: "payment",
       success_url: `${origin}/payments/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/dashboard`,
+      cancel_url: `${origin}/payments/cancel`,
       metadata: { assessment_id: assessmentId },
       line_items: [
         {
@@ -78,13 +78,16 @@ export async function POST(request) {
           price_data: {
             currency: "cad",
             unit_amount: amountCents,
-            product_data: { name: "Mazbien training deposit (test mode)" },
+            product_data: {
+              name: `Training deposit — ${assessment.company_name || "your organization"}`,
+              description: `Training deposit for ${assessment.company_name || "your organization"} (test mode).`,
+            },
           },
         },
       ],
     });
   } catch (error) {
-    const message = String(error.message || "Stripe could not start the deposit.").replace(/sk_(test|live)_[A-Za-z0-9]+/g, "[redacted]");
+    const message = String(error.message || "Stripe could not start your deposit.").replace(/sk_(test|live)_[A-Za-z0-9]+/g, "[redacted]");
     return Response.json({ error: message }, { status: error.status || 502 });
   }
 
