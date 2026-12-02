@@ -5,8 +5,8 @@ export default function FollowupPage() {
   return (
     <AppShell
       eyebrow="Workflow 02"
-      title="Adaptive follow-up"
-      lede="Rule-based questions from intake gaps. A specific answer can open one more, more specific question."
+      title="A few more questions about your team (optional)"
+      lede="Optional. These questions come from what you already entered. A specific answer can open one more, more specific question."
     >
       <FollowupForm />
     </AppShell>

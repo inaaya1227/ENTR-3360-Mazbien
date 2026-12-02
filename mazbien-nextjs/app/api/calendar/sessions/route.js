@@ -14,7 +14,7 @@ export async function POST(request) {
   const token = bearerToken(request);
   const supabase = userClientFromRequest(request);
   if (!supabase || !(await requireUser(supabase, token))) {
-    return Response.json({ error: "Sign in before scheduling training." }, { status: 401 });
+    return Response.json({ error: "Sign in before booking your training." }, { status: 401 });
   }
 
   let body;
@@ -39,14 +39,14 @@ export async function POST(request) {
   if (assessmentResult.error) return Response.json({ error: assessmentResult.error.message }, { status: 500 });
   const assessment = assessmentResult.data;
   if (!assessment) {
-    return Response.json({ error: "That assessment is not available for this consultant." }, { status: 404 });
+    return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
   }
   if (assessment.status !== "sent_for_review") {
-    return Response.json({ error: "Sessions can be scheduled only after the assessment is sent for review." }, { status: 409 });
+    return Response.json({ error: "You can book sessions only after you send this for review." }, { status: 409 });
   }
 
   const companyName = cleanLabel(assessment.company_name);
-  if (!companyName) return Response.json({ error: "This assessment has no company name." }, { status: 400 });
+  if (!companyName) return Response.json({ error: "Add your company name before booking." }, { status: 400 });
 
   const shape = validateSessions(requested, { busy: [] });
   if (!shape.ok) return Response.json({ error: shape.errors[0], errors: shape.errors }, { status: 400 });
@@ -54,7 +54,7 @@ export async function POST(request) {
   const earliest = shape.sessions.reduce((min, session) => (session.starts_at < min ? session.starts_at : min), shape.sessions[0].starts_at);
   const latest = shape.sessions.reduce((max, session) => (session.ends_at > max ? session.ends_at : max), shape.sessions[0].ends_at);
   if (new Date(latest).getTime() - new Date(earliest).getTime() > 14 * 24 * 60 * 60 * 1000) {
-    return Response.json({ error: "Schedule these sessions within a 14-day window." }, { status: 400 });
+    return Response.json({ error: "Book these sessions within a 14-day window." }, { status: 400 });
   }
 
   const existingResult = await supabase

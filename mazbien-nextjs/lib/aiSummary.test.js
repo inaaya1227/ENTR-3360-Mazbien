@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { reviewModelSummary } from "./aiSummary.js";
+import { SUMMARY_SYSTEM_PROMPT, factsForModel, reviewModelSummary, templateSummary } from "./aiSummary.js";
 
 const facts = {
   companyName: "Apex",
@@ -19,6 +19,30 @@ const addons = [4500];
 function reply(summary) {
   return JSON.stringify(summary);
 }
+
+test("facts sent to the model map stored AI experience to Low, Medium, High", () => {
+  const mapped = factsForModel(facts);
+  assert.equal(mapped.departments[0].aiExperience, "Medium");
+});
+
+test("the template summary uses Low, Medium, High and not stored experience words", () => {
+  const summary = templateSummary(facts);
+  assert.match(summary.overview, /Sales Medium/);
+  assert.match(summary.overview, /Low, Medium, or High/);
+  assert.equal(/\b(None|Some|Advanced)\b/.test(summary.overview), false);
+});
+
+test("a missing organization name stays in the third person", () => {
+  const summary = templateSummary({ ...facts, companyName: "" });
+  assert.match(summary.overview, /^This organization /);
+  assert.equal(/\b(client|you|your)\b/i.test(summary.overview), false);
+});
+
+test("the summary prompt asks for third person and forbids the word client", () => {
+  assert.match(SUMMARY_SYSTEM_PROMPT, /neutral third person/);
+  assert.match(SUMMARY_SYSTEM_PROMPT, /Do not use the word client/);
+  assert.match(SUMMARY_SYSTEM_PROMPT, /Do not address the reader as you or your/);
+});
 
 test("an invented role is rejected", () => {
   const result = reviewModelSummary(

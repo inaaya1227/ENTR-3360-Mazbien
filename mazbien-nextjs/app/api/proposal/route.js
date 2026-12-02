@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { aiExperienceLabel } from "@/lib/catalog";
 import { completeChat } from "@/lib/openrouter";
 
 function clip(value, max) {
@@ -17,7 +18,8 @@ function assessmentFacts(body) {
   const departments = stringList(body?.departments, 12, 80);
   const experience = {};
   for (const department of departments) {
-    experience[department] = clip(body?.departmentExperience?.[department], 40);
+    const stored = clip(body?.departmentExperience?.[department], 40);
+    experience[department] = stored ? aiExperienceLabel(stored) : "";
   }
 
   const roles = Array.isArray(body?.roles)
@@ -78,7 +80,7 @@ async function signedInUser(request) {
 export async function POST(request) {
   const user = await signedInUser(request);
   if (!user) {
-    return Response.json({ error: "Sign in before drafting a proposal." }, { status: 401 });
+    return Response.json({ error: "Sign in before drafting the training delivery plan." }, { status: 401 });
   }
 
   let body;
@@ -90,7 +92,7 @@ export async function POST(request) {
 
   const facts = assessmentFacts(body);
   if (!facts.companyName || !facts.tier || facts.score === null) {
-    return Response.json({ error: "The assessment needs a company, tier, and score first." }, { status: 400 });
+    return Response.json({ error: "Add your company name first. Your package and training need score have to be ready too." }, { status: 400 });
   }
 
   try {
@@ -98,7 +100,7 @@ export async function POST(request) {
       {
         role: "system",
         content:
-          "You draft an internal proposal note for Mazbien, an AI training consultancy. Use only the facts in the user JSON. Keep the given tier, score, and price. Do not invent headcount, tools, results, or client commitments. Write two short paragraphs in plain prose. No markdown, bullets, or headings.",
+          "Draft a training delivery plan note about the organization in neutral third person. Do not use the word client. Do not address the reader as you or your. Use only the facts in the user JSON. Keep the given tier, score, and price. Do not invent headcount, tools, results, or commitments the organization has not made. Department AI experience in the facts is already labeled Low, Medium, or High. Use only those words. Do not write None, Some, or Advanced. Write two short paragraphs in plain prose. No markdown, bullets, or headings.",
       },
       {
         role: "user",
@@ -108,7 +110,7 @@ export async function POST(request) {
     return Response.json({ summary });
   } catch (error) {
     const status = error.status >= 400 && error.status < 600 ? error.status : 502;
-    const message = String(error.message || "OpenRouter could not draft the proposal.").replace(/sk-or-[a-z0-9-]+/gi, "[redacted]");
+    const message = String(error.message || "OpenRouter could not draft the training delivery plan.").replace(/sk-or-[a-z0-9-]+/gi, "[redacted]");
     return Response.json({ error: message }, { status: status === 401 ? 502 : status });
   }
 }

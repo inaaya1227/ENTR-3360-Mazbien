@@ -7,6 +7,13 @@ export function tierRangeLowDollars(tier) {
   return Number(match[1].replaceAll(",", ""));
 }
 
+export function depositStatusLabel(status) {
+  if (status === "paid") return "Deposit paid";
+  if (status === "pending") return "Deposit not paid yet";
+  if (status === "failed") return "Your payment did not go through";
+  return "";
+}
+
 export function depositCents(tierLowDollars, addonDollars) {
   const base = Number(tierLowDollars);
   const addons = Number(addonDollars);

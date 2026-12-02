@@ -5,8 +5,8 @@ export default function HistoryPage() {
   return (
     <AppShell
       eyebrow="Reference library"
-      title="Assessment history"
-      lede="Assessments you sent for review. Edit loads that record back into intake. Sending it again updates the same row and keeps its previous status visible."
+      title="Assessments on your account"
+      lede="These are assessments you sent for review. Edit loads one back so you can update it. Sending it again updates the same assessment."
     >
       <HistoryTable />
     </AppShell>

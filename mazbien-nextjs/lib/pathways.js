@@ -1,3 +1,5 @@
+import { aiExperienceLabel } from "./catalog";
+
 const MODULES_BY_DEPT = {
   Sales: [
     "Prompt foundations for outreach",
@@ -80,35 +82,40 @@ export function buildPathways(draft) {
 
 export function buildChecklist(draft, displayTier) {
   const items = [
-    "Confirm enterprise LLM licenses before Week 2 labs",
-    "Name one departmental champion per assessed department",
-    "Collect sanitized sample artifacts for role labs",
-    "Align success metric and baseline with the stakeholder",
+    "Confirm your organization’s AI tool licenses before Week 2 labs",
+    "Name one champion in each department you selected",
+    "Gather sample work your team can use in the labs, with private details removed",
+    "Agree the result you want to measure, and where you are starting from",
   ];
   if ((draft.departments || []).some((department) => draft.departmentExperience?.[department] === "None")) {
-    items.push("Schedule a change-management briefing before skills labs");
+    items.push("Plan a change briefing before the skills labs");
   }
   if (displayTier === "gold" || displayTier === "premium") {
-    items.push("Draft AI use policy workshop agenda with Legal");
+    items.push("Draft an AI use-policy workshop agenda with your legal team");
   }
   if ((draft.departments || []).includes("Customer Service")) {
-    items.push("Pull 30 days of ticket-category mix for deflection labs");
+    items.push("Pull 30 days of ticket categories so the labs can measure deflection");
   }
   return items;
 }
 
 export function buildProposalSummary(draft, scoring, displayTier, copy, quote) {
   const roleNames = (draft.roles || []).map((role) => role.name).join(", ") || "selected roles";
-  const depts = (draft.departments || []).join(", ") || "the assessed departments";
-  return `${draft.companyName || "The client"} (${draft.industry || "unspecified industry"}, ${
+  const depts = (draft.departments || []).join(", ") || "the departments you selected";
+  const name = draft.companyName?.trim();
+  const who = name ? `Your organization, ${name},` : "Your organization";
+  return `${who} (${draft.industry || "unspecified industry"}, ${
     draft.size || "size TBD"
-  }) is recommended for Mazbien ${copy.name} — ${copy.title}. The rule engine scored ${
+  }) is recommended for Mazbien ${copy.name} — ${copy.title}. Your training need score is ${
     scoring.total
-  } points from ${draft.roles?.length || 0} roles and ${draft.departments?.length || 0} departments. AI experience is ${
+  }, from ${draft.roles?.length || 0} roles and ${draft.departments?.length || 0} departments. AI experience is ${
     (draft.departments || [])
-      .map((department) => `${department} (${draft.departmentExperience?.[department] || "unspecified"})`)
+      .map((department) => {
+        const level = draft.departmentExperience?.[department];
+        return `${department} (${level ? aiExperienceLabel(level) : "unspecified"})`;
+      })
       .join(", ") || "unspecified"
-  }. Training pathways cover ${roleNames} across ${depts}. Quoted price: ${
+  }. Recommended training covers ${roleNames} across ${depts}. Your estimated price: ${
     quote?.totalLabel || copy.price
-  }. This remains a consultant-controlled draft: Send For Review finalizes the file internally and does not bill or message the client.`;
+  }. This is your draft. Send it for review and your Mazbien consultant will check it before it is final.`;
 }

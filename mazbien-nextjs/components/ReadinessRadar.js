@@ -16,7 +16,7 @@ export default function ReadinessRadar({ axes }) {
           <PolarGrid stroke="var(--hairline)" />
           <PolarAngleAxis dataKey="axis" tick={{ fill: "var(--text)", fontSize: 11 }} />
           <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: "var(--muted)", fontSize: 10 }} stroke="var(--hairline)" />
-          <Radar name="Readiness" dataKey="score" stroke="var(--navy)" fill="var(--accent)" fillOpacity={0.45} />
+          <Radar name="Readiness (higher means more ready)" dataKey="score" stroke="var(--navy)" fill="var(--accent)" fillOpacity={0.45} />
         </RadarChart>
       </ResponsiveContainer>
     </div>

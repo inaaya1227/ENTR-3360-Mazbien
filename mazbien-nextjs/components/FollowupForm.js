@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { generateFollowups } from "@/lib/followups";
-import { intakeIsComplete } from "@/lib/draftStore";
+import { intakeIsComplete, OUTCOME_WORD_LIMIT, PAIN_POINT_WORD_LIMIT, wordCount } from "@/lib/draftStore";
 import { useDraft } from "@/lib/draftContext";
+import WorkflowStepper from "./WorkflowStepper";
 import ui from "./ui.module.css";
 
 export default function FollowupForm() {
@@ -72,14 +73,29 @@ export default function FollowupForm() {
   return (
     <div className={ui.card}>
       <div className={ui.header}>
-        <h3>Adaptive follow-up</h3>
+        <h3>A few more questions about your team (optional)</h3>
         <span className={ui.badge}>Rule-based gaps</span>
       </div>
       <div className={ui.body}>
+        <WorkflowStepper
+          current={5}
+          completed={{
+            1: Boolean(draft.companyName.trim() && draft.industry.trim() && draft.size),
+            2: draft.departments.length > 0,
+            3:
+              draft.roles.length > 0 &&
+              draft.roles.every((role) => role.name.trim() && role.department) &&
+              (draft.departments || []).every((department) => draft.departmentExperience?.[department]),
+            4:
+              Boolean(draft.painPoints.trim() && draft.desiredOutcomes.trim()) &&
+              wordCount(draft.painPoints) <= PAIN_POINT_WORD_LIMIT &&
+              wordCount(draft.desiredOutcomes) <= OUTCOME_WORD_LIMIT,
+          }}
+        />
         <div className={ui.callout}>
-          Questions use the company name, industry, selected departments, roles, each department’s AI experience, and
-          the pain points already captured. A specific answer can open one more question. The reason stays visible so
-          the branch is explainable. Leave any item blank if the client has not answered yet.
+          These questions use your organization, industry, departments, roles, each department’s AI experience, and
+          the work you already described. A specific answer can open one more question. The reason stays visible so
+          you can see why it appeared. Leave any item blank if you are not sure yet.
         </div>
         {questions.map((question) => (
           <div key={question.id} className={question.depth === 2 ? `${ui.field} ${ui.nested}` : ui.field}>
@@ -92,17 +108,17 @@ export default function FollowupForm() {
               className={ui.textarea}
               value={answerFor(question)}
               onChange={(event) => setAnswer(question, event.target.value)}
-              placeholder="Optional. Capture what you heard, or leave blank for a later call."
+              placeholder="Optional. Add what you know, or leave this blank."
             />
           </div>
         ))}
       </div>
       <div className={ui.footer}>
         <button type="button" className={ui.btnSecondary} onClick={() => router.push("/intake?step=4")}>
-          Back to readiness
+          Back to your AI experience
         </button>
         <button type="button" className={ui.btn} onClick={continueToDashboard}>
-          Open consultant dashboard
+          See your draft recommendation
         </button>
       </div>
     </div>

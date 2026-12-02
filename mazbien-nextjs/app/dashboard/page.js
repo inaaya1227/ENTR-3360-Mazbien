@@ -5,8 +5,8 @@ export default function DashboardPage() {
   return (
     <AppShell
       eyebrow="Workflow 03"
-      title="Consultant dashboard"
-      lede="Review the draft recommendation, adjust judgment, then Send For Review. This never bills or messages the client."
+      title="Your recommendation"
+      lede="This is your draft recommendation. Send it for review and your Mazbien consultant will check it before it is final."
     >
       <DashboardClient />
     </AppShell>

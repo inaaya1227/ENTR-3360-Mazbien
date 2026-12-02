@@ -1,5 +1,20 @@
+import { aiExperienceLabel } from "./catalog.js";
+
 export const SUMMARY_SYSTEM_PROMPT =
-  'Reply with JSON only. Do not use markdown or a code fence. The only shape is {"overview": string, "roles": [{"role": string, "why": string}]}. Use only the facts in the user JSON. overview is short plain text. Every roles[].role must be copied exactly from a role name in the facts. Do not add a role. The tier, score, and fixedPrice are already decided. Do not name a different tier, do not invent a score, and do not invent a dollar amount.';
+  'Reply with JSON only. Do not use markdown or a code fence. The only shape is {"overview": string, "roles": [{"role": string, "why": string}]}. Use only the facts in the user JSON. overview is short plain text about the organization in neutral third person. Do not use the word client. Do not address the reader as you or your. Every roles[].role must be copied exactly from a role name in the facts. Do not add a role. The tier, score, and fixedPrice are already decided. Do not name a different tier, do not invent a score, and do not invent a dollar amount. Department AI experience in the facts is already labeled Low, Medium, or High. Use only those words. Do not write None, Some, or Advanced.';
+
+export function factsForModel(facts) {
+  return {
+    ...facts,
+    departments: (facts?.departments || []).map((item) => ({
+      ...item,
+      aiExperience:
+        item?.aiExperience && item.aiExperience !== "unspecified"
+          ? aiExperienceLabel(item.aiExperience)
+          : item?.aiExperience || "unspecified",
+    })),
+  };
+}
 
 export const SUMMARY_UNAVAILABLE =
   "The AI summary is unavailable right now. You can write one by hand or use the template.";
@@ -80,13 +95,21 @@ export function reviewModelSummary(text, facts, addonPrices) {
 }
 
 export function templateSummary(facts) {
-  const company = facts?.companyName || "This client";
-  const tier = facts?.tier || "unspecified";
-  const score = facts?.score == null || facts?.score === "" ? "unspecified" : String(facts.score);
-  const price = facts?.fixedPrice ? ` The fixed price is ${facts.fixedPrice}.` : "";
+  const display = factsForModel(facts);
+  const company = display.companyName || "This organization";
+  const tier = display.tier || "unspecified";
+  const score = display.score == null || display.score === "" ? "unspecified" : String(display.score);
+  const price = display.fixedPrice ? ` The fixed price is ${display.fixedPrice}.` : "";
+  const experience = display.departments
+    .filter((item) => item?.department)
+    .map((item) => `${item.department} ${item.aiExperience}`)
+    .join("; ");
+  const experienceLine = experience
+    ? ` Department AI experience is ${experience} (Low, Medium, or High).`
+    : "";
   return {
-    overview: `${company} is recommended at the ${tier} tier. The rule-engine score is ${score}.${price} This text was written by the app.`,
-    roles: (facts?.roles || [])
+    overview: `${company} is recommended at the ${tier} tier. The Training need score is ${score}.${price}${experienceLine} This text was written by the app.`,
+    roles: (display.roles || [])
       .filter((role) => role?.name)
       .map((role) => ({
         role: role.name,
