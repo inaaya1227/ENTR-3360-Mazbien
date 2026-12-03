@@ -181,6 +181,16 @@
   cursor: not-allowed;
 }
 
+.oauthRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.oauthRow .googleBtn {
+  flex: 1;
+  min-width: 0;
+}
+
 .googleBtn {
   width: 100%;
   display: inline-flex;
