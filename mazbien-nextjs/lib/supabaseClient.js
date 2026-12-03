@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@supabase/supabase-js";
+import { markPasswordRecovery, urlLooksLikeRecovery } from "./passwordRecovery";
 
 let client;
 
@@ -13,7 +14,15 @@ export function getSupabaseClient() {
   }
 
   if (!client) {
+    if (typeof window !== "undefined" && urlLooksLikeRecovery(window.location.href)) {
+      markPasswordRecovery();
+    }
     client = createClient(url, anonKey);
+    if (typeof window !== "undefined") {
+      client.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") markPasswordRecovery();
+      });
+    }
   }
 
   return client;

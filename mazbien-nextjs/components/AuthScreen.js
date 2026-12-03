@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { clearPasswordRecovery, isPasswordRecovery } from "@/lib/passwordRecovery";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabaseClient";
 import { useSession } from "@/lib/useSession";
 import ui from "./ui.module.css";
@@ -14,12 +15,17 @@ export default function AuthScreen({ mode, embedded = false }) {
   const [accountMode, setAccountMode] = useState(mode === "signup" ? "signup" : "login");
   const isSignup = embedded ? accountMode === "signup" : mode === "signup";
   const checkEmail = !isSignup && searchParams.get("checkEmail") === "1";
+  const passwordUpdated = !isSignup && searchParams.get("reset") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    if (isPasswordRecovery()) {
+      router.replace("/reset-password");
+      return;
+    }
     if (session) router.replace("/intake");
   }, [session, router]);
 
@@ -71,6 +77,7 @@ export default function AuthScreen({ mode, embedded = false }) {
       setError(signInError.message);
       return;
     }
+    clearPasswordRecovery();
     router.replace("/intake");
   }
 
@@ -138,6 +145,7 @@ export default function AuthScreen({ mode, embedded = false }) {
             {checkEmail ? (
               <div className={ui.callout}>Check your email to confirm your account, then sign in.</div>
             ) : null}
+            {passwordUpdated ? <div className={ui.callout}>Password updated. Please sign in.</div> : null}
             {error ? <p className={ui.error}>{error}</p> : null}
             <button
               type="button"
@@ -176,6 +184,11 @@ export default function AuthScreen({ mode, embedded = false }) {
               />
               <span className={ui.hint}>At least 6 characters.</span>
             </label>
+            {isSignup ? null : (
+              <Link href="/forgot-password" style={{ fontSize: "0.85rem", textDecoration: "underline" }}>
+                Forgot password?
+              </Link>
+            )}
           </div>
           <div className={embedded ? `${ui.footer} ${ui.landingFooter}` : ui.footer}>
             {embedded ? null : isSignup ? (
