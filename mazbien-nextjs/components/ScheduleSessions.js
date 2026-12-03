@@ -55,6 +55,8 @@ export default function ScheduleSessions({ assessmentId, modules }) {
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [emailing, setEmailing] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
   const [loadedWeek, setLoadedWeek] = useState("");
 
   useEffect(() => {
@@ -177,6 +179,14 @@ export default function ScheduleSessions({ assessmentId, modules }) {
       return;
     }
     setMessage("Your sessions are booked.");
+  }
+
+  async function emailBooking() {
+    setEmailing(true);
+    setEmailNotice("");
+    const result = await authorizedPost("/api/email/booking", { assessmentId });
+    setEmailing(false);
+    setEmailNotice(result.ok ? "A booking confirmation was sent to your email." : result.error);
   }
 
   return (
@@ -303,6 +313,18 @@ export default function ScheduleSessions({ assessmentId, modules }) {
         ) : (
           <p className={ui.hint}>None yet.</p>
         )}
+        {scheduled.length ? (
+          <button
+            type="button"
+            className={ui.btnSecondary}
+            disabled={emailing}
+            onClick={emailBooking}
+            style={{ marginTop: "0.75rem" }}
+          >
+            {emailing ? "Sending…" : "Email my booking confirmation"}
+          </button>
+        ) : null}
+        {emailNotice ? <p className={ui.hint} style={{ marginTop: "0.75rem" }}>{emailNotice}</p> : null}
       </div>
       <div className={ui.footer}>
         <span className={ui.hint}>Each booking uses your organization name and the training name.</span>
