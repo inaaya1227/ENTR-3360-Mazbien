@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ClipboardList, History, LayoutDashboard, MessageSquareText } from "lucide-react";
 import { DraftProvider } from "@/lib/draftContext";
+import { clearPasswordRecovery, isPasswordRecovery } from "@/lib/passwordRecovery";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { useSession } from "@/lib/useSession";
 import styles from "./AppShell.module.css";
@@ -22,16 +23,21 @@ function AppShellInner({ children, eyebrow, title, lede }) {
   const session = useSession();
 
   useEffect(() => {
+    if (isPasswordRecovery()) {
+      router.replace("/reset-password");
+      return;
+    }
     if (session === null) router.replace("/login");
   }, [session, router]);
 
   async function signOut() {
+    clearPasswordRecovery();
     const supabase = getSupabaseClient();
     if (supabase) await supabase.auth.signOut();
     router.replace("/login");
   }
 
-  if (!session) {
+  if (isPasswordRecovery() || !session) {
     return <div className={styles.shell}>Checking session…</div>;
   }
 
