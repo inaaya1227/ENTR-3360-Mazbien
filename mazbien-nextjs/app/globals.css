@@ -80,3 +80,22 @@ button {
   outline: 2px solid var(--brass-deep);
   outline-offset: 2px;
 }
+
+@media (max-width: 390px) {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .pageScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}

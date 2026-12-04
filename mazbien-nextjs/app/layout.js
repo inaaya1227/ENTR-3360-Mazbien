@@ -1,4 +1,5 @@
 import { DM_Sans, Fraunces } from "next/font/google";
+import HelpWidget from "@/components/HelpWidget";
 import "./globals.css";
 
 const sans = DM_Sans({
@@ -22,7 +23,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body>
+        <div className="pageScroll">{children}</div>
+        <HelpWidget />
+      </body>
     </html>
   );
 }
