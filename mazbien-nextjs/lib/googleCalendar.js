@@ -102,11 +102,16 @@ export async function createTrainingEvent({ companyName, moduleName, startsAt, e
 }
 
 export async function deleteTrainingEvent(eventId) {
+  if (!eventId) return { ok: true };
   const client = clientFromEnv();
-  if (!client) return;
+  if (!client) return { ok: false };
   try {
     await client.calendar.events.delete({ calendarId: client.calendarId, eventId }, REQUEST_TIMEOUT);
+    return { ok: true };
   } catch (error) {
+    const status = error?.response?.status ?? error?.code ?? 0;
+    if (status === 404 || status === 410) return { ok: true };
     logGoogleError(error);
+    return { ok: false };
   }
 }
