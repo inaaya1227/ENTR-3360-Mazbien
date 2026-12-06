@@ -3,10 +3,11 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardList, History, LayoutDashboard, MessageSquareText } from "lucide-react";
+import { ClipboardCheck, ClipboardList, History, LayoutDashboard, MessageSquareText } from "lucide-react";
 import { DraftProvider } from "@/lib/draftContext";
 import { clearPasswordRecovery, isPasswordRecovery } from "@/lib/passwordRecovery";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { useProfileRole } from "@/lib/useProfileRole";
 import { useSession } from "@/lib/useSession";
 import styles from "./AppShell.module.css";
 
@@ -21,6 +22,8 @@ function AppShellInner({ children, eyebrow, title, lede }) {
   const pathname = usePathname();
   const router = useRouter();
   const session = useSession();
+  const role = useProfileRole(session?.user?.id);
+  const links = role === "consultant" ? [...LINKS, { href: "/review", label: "Review queue", icon: ClipboardCheck }] : LINKS;
 
   useEffect(() => {
     if (isPasswordRecovery()) {
@@ -52,9 +55,9 @@ function AppShellInner({ children, eyebrow, title, lede }) {
           </div>
         </div>
         <nav className={styles.nav}>
-          {LINKS.map((link) => {
+          {links.map((link) => {
             const Icon = link.icon;
-            const active = pathname === link.href;
+            const active = link.href === "/review" ? pathname === "/review" || pathname.startsWith("/review/") : pathname === link.href;
             return (
               <Link
                 key={link.href}

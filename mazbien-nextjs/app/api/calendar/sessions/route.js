@@ -1,3 +1,4 @@
+import { approvalBlock } from "@/lib/approvalGate";
 import { CALENDAR_UNAVAILABLE, createTrainingEvent, deleteTrainingEvent, fetchBusy } from "@/lib/googleCalendar";
 import { cleanLabel, validateSessions } from "@/lib/scheduleRules";
 import { bearerToken, requireUser, userClientFromRequest } from "@/lib/supabaseUser";
@@ -41,9 +42,8 @@ export async function POST(request) {
   if (!assessment) {
     return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
   }
-  if (assessment.status !== "sent_for_review") {
-    return Response.json({ error: "You can book sessions only after you send this for review." }, { status: 409 });
-  }
+  const blocked = approvalBlock(assessment.status, "sessions");
+  if (blocked) return Response.json({ error: blocked.error }, { status: blocked.status });
 
   const companyName = cleanLabel(assessment.company_name);
   if (!companyName) return Response.json({ error: "Add your company name before booking." }, { status: 400 });

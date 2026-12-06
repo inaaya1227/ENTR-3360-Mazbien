@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fetchAssessmentForEdit, fetchAssessmentHistory, statusLabel, tierLabel } from "@/lib/assessments";
+import { clientFacingStatus, fetchAssessmentForEdit, fetchAssessmentHistory, statusLabel, tierLabel } from "@/lib/assessments";
 import { depositStatusLabel } from "@/lib/deposit";
 import { useDraft } from "@/lib/draftContext";
 import ui from "./ui.module.css";
@@ -81,7 +81,14 @@ export default function HistoryTable() {
                   <td>{row.company_name}</td>
                   <td>{row.industry}</td>
                   <td>{tierLabel(row.tier)}</td>
-                  <td>{statusLabel(row.status)}</td>
+                  <td>
+                    {clientFacingStatus(row.status) || statusLabel(row.status)}
+                    {row.status === "changes_requested" && row.review_note ? (
+                      <div className={ui.hint} style={{ marginTop: "0.35rem" }}>
+                        {row.review_note}
+                      </div>
+                    ) : null}
+                  </td>
                   <td>{depositStatusLabel(row.deposit_status) || "—"}</td>
                   <td>{statusLabel(row.previous_status)}</td>
                   <td>{row.created_at ? new Date(row.created_at).toLocaleDateString() : "—"}</td>

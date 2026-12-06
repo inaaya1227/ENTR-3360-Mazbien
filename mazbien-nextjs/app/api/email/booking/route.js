@@ -1,3 +1,4 @@
+import { approvalBlock } from "@/lib/approvalGate";
 import {
   DEMO_EMAIL_MESSAGE,
   bookingConfirmationText,
@@ -37,7 +38,7 @@ export async function POST(request) {
 
   const assessmentResult = await supabase
     .from("assessments")
-    .select("id, company_name")
+    .select("id, company_name, status")
     .eq("id", assessmentId)
     .maybeSingle();
   if (assessmentResult.error) {
@@ -46,6 +47,8 @@ export async function POST(request) {
   if (!assessmentResult.data) {
     return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
   }
+  const blocked = approvalBlock(assessmentResult.data.status, "bookingEmail");
+  if (blocked) return Response.json({ error: blocked.error }, { status: blocked.status });
 
   const sessionsResult = await supabase
     .from("scheduled_sessions")

@@ -176,7 +176,8 @@
   font-size: 0.85rem;
 }
 
-.btn:disabled {
+.btn:disabled,
+.btnSecondary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
