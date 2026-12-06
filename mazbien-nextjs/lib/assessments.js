@@ -15,6 +15,13 @@ export function statusLabel(status) {
   return STATUS_LABELS[status] || status;
 }
 
+export function clientFacingStatus(status) {
+  if (status === "sent_for_review") return "Sent for review";
+  if (status === "approved") return "Approved by Mazbien";
+  if (status === "changes_requested") return "Changes requested";
+  return "";
+}
+
 export async function fetchAddonCatalog() {
   const supabase = getSupabaseClient();
   if (!supabase) {

@@ -1,3 +1,4 @@
+import { approvalBlock } from "@/lib/approvalGate";
 import { depositCents, tierRangeLowDollars } from "@/lib/deposit";
 import { getStripe } from "@/lib/stripeServer";
 import { bearerToken, requireUser, userClientFromRequest } from "@/lib/supabaseUser";
@@ -41,9 +42,8 @@ export async function POST(request) {
   if (!assessment) {
     return Response.json({ error: "That assessment is not on your account." }, { status: 404 });
   }
-  if (assessment.status !== "sent_for_review") {
-    return Response.json({ error: "You can pay a deposit only after you send this for review." }, { status: 409 });
-  }
+  const blocked = approvalBlock(assessment.status, "deposit");
+  if (blocked) return Response.json({ error: blocked.error }, { status: blocked.status });
 
   const tierLow = tierRangeLowDollars(assessment.tier);
   if (tierLow == null) {

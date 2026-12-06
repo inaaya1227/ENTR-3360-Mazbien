@@ -13,7 +13,7 @@ import {
   withCatalogPrices,
 } from "@/lib/addons";
 import { formFromSummary, SUMMARY_UNAVAILABLE } from "@/lib/aiSummary";
-import { fetchAddonCatalog, saveAssessmentForReview } from "@/lib/assessments";
+import { clientFacingStatus, fetchAddonCatalog, saveAssessmentForReview } from "@/lib/assessments";
 import { intakeIsComplete } from "@/lib/draftStore";
 import { useDraft } from "@/lib/draftContext";
 import { getSupabaseClient } from "@/lib/supabaseClient";
@@ -50,6 +50,7 @@ export default function DashboardClient() {
   const [depositing, setDepositing] = useState(false);
   const [depositError, setDepositError] = useState("");
   const [payment, setPayment] = useState(null);
+  const [savedReview, setSavedReview] = useState(null);
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState("");
 
@@ -125,6 +126,38 @@ export default function DashboardClient() {
       cancelled = true;
     };
   }, [draft.assessmentId]);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase || !draft.assessmentId) {
+      setSavedReview(null);
+      return undefined;
+    }
+    let cancelled = false;
+    supabase
+      .from("assessments")
+      .select("status, review_note")
+      .eq("id", draft.assessmentId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (!error && data) {
+          setSavedReview(data);
+          return;
+        }
+        supabase
+          .from("assessments")
+          .select("status")
+          .eq("id", draft.assessmentId)
+          .maybeSingle()
+          .then((fallback) => {
+            if (!cancelled && fallback.data) setSavedReview(fallback.data);
+          });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [draft.assessmentId, draft.status]);
 
   const savedSummaryKey = JSON.stringify(draft.aiSummary || null);
   const roleNameKey = (draft.roles || []).map((role) => role.name).join("|");
@@ -421,11 +454,25 @@ export default function DashboardClient() {
     );
   }
 
+  const reviewStatus = savedReview?.status || draft.status;
+  const assessmentSubmitted =
+    Boolean(draft.assessmentId) &&
+    (reviewStatus === "sent_for_review" || reviewStatus === "approved" || reviewStatus === "changes_requested");
+  const assessmentApproved = Boolean(draft.assessmentId) && reviewStatus === "approved";
+
   return (
     <>
       <p className={ui.callout}>
         This is your draft recommendation. Send it for review and your Mazbien consultant will check it before it is final.
       </p>
+      {clientFacingStatus(savedReview?.status || draft.status) ? (
+        <div className={ui.callout}>
+          {clientFacingStatus(savedReview?.status || draft.status)}
+          {(savedReview?.status || draft.status) === "changes_requested" && savedReview?.review_note ? (
+            <p style={{ marginTop: "0.45rem" }}>{savedReview.review_note}</p>
+          ) : null}
+        </div>
+      ) : null}
       <div className={ui.tabs}>
         <button type="button" className={tab === "client" ? ui.tabOn : ui.tab} onClick={() => setTab("client")}>
           Your recommendation (draft)
@@ -548,7 +595,7 @@ export default function DashboardClient() {
               <h3>Pay your deposit (test mode)</h3>
             </div>
             <div className={ui.body}>
-              {draft.status === "sent_for_review" && draft.assessmentId ? (
+              {assessmentApproved ? (
                 <>
                   <p className={ui.hint}>
                     {depositStatusLabel(payment?.status) ||
@@ -560,11 +607,13 @@ export default function DashboardClient() {
                     </p>
                   ) : null}
                 </>
+              ) : assessmentSubmitted ? (
+                <p className={ui.hint}>You can pay a deposit after Mazbien approves this assessment.</p>
               ) : (
                 <p className={ui.hint}>You can pay after you send this for review.</p>
               )}
             </div>
-            {draft.status === "sent_for_review" && draft.assessmentId && payment?.status !== "paid" ? (
+            {assessmentApproved && payment?.status !== "paid" ? (
               <div className={ui.footer} style={{ flexDirection: "column", alignItems: "flex-start" }}>
                 <button type="button" className={ui.btnSecondary} disabled={depositing} onClick={collectDeposit}>
                   {depositing ? "Opening Stripe…" : "Pay your deposit (test mode)"}
@@ -573,14 +622,29 @@ export default function DashboardClient() {
                   You enter your card on Stripe's secure page. Nothing is charged in test mode.
                 </span>
               </div>
+            ) : assessmentSubmitted ? (
+              <div className={ui.footer} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                <button type="button" className={ui.btnSecondary} disabled>
+                  Pay your deposit (test mode)
+                </button>
+              </div>
             ) : null}
           </div>
 
-          {draft.status === "sent_for_review" && draft.assessmentId ? (
+          {assessmentApproved ? (
             <ScheduleSessions
               assessmentId={draft.assessmentId}
               modules={[...new Set(pathways.flatMap((pathway) => pathway.modules))]}
             />
+          ) : assessmentSubmitted ? (
+            <div className={ui.card} style={{ marginBottom: "1rem" }}>
+              <div className={ui.header}>
+                <h3>Book your training sessions</h3>
+              </div>
+              <div className={ui.body}>
+                <p className={ui.hint}>You can book training after Mazbien approves this assessment.</p>
+              </div>
+            </div>
           ) : null}
 
           <div className={ui.grid2} style={{ marginBottom: "1rem" }}>
