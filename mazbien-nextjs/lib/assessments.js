@@ -317,49 +317,29 @@ export async function fetchAssessmentHistory() {
   if (!isSupabaseConfigured()) {
     return {
       rows: [],
-      source: "supabase",
+      source: "api",
       warning: "Supabase is not configured, so history cannot be loaded.",
     };
   }
 
   const supabase = getSupabaseClient();
-  let { data, error } = await supabase
-    .from("assessments")
-    .select("id, company_name, industry, tier, status, previous_status, created_at")
-    .order("created_at", { ascending: false });
-
-  if (error && /previous_status/.test(error.message || "")) {
-    const fallback = await supabase
-      .from("assessments")
-      .select("id, company_name, industry, tier, status, created_at")
-      .order("created_at", { ascending: false });
-    data = fallback.data;
-    error = fallback.error;
+  const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+  if (!session?.access_token) {
+    return { rows: [], source: "api", warning: "Sign in before loading your assessments." };
   }
 
-  if (error) {
-    return { rows: [], source: "supabase", warning: error.message };
-  }
-
-  const ids = (data || []).map((row) => row.id);
-  const latestDeposit = new Map();
-  if (ids.length) {
-    const paymentResult = await supabase
-      .from("payments")
-      .select("assessment_id, status, created_at")
-      .in("assessment_id", ids)
-      .order("created_at", { ascending: false });
-    if (!paymentResult.error) {
-      for (const payment of paymentResult.data || []) {
-        if (!latestDeposit.has(payment.assessment_id)) latestDeposit.set(payment.assessment_id, payment.status);
-      }
+  try {
+    const response = await fetch("/api/assessments", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return { rows: [], source: "api", warning: data.error || "Your assessments could not be loaded." };
     }
+    return { rows: data.assessments || [], source: "api" };
+  } catch {
+    return { rows: [], source: "api", warning: "Your assessments could not be loaded." };
   }
-
-  return {
-    rows: (data || []).map((row) => ({ ...row, deposit_status: latestDeposit.get(row.id) || null })),
-    source: "supabase",
-  };
 }
 
 export function tierLabel(tier) {

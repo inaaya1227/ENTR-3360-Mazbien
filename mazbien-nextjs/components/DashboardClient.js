@@ -50,6 +50,8 @@ export default function DashboardClient() {
   const [depositing, setDepositing] = useState(false);
   const [depositError, setDepositError] = useState("");
   const [payment, setPayment] = useState(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState("");
 
   const scoring = useMemo(
     () =>
@@ -364,6 +366,44 @@ export default function DashboardClient() {
     }
   }
 
+  async function exportAssessment() {
+    setExportNotice("");
+    if (!draft.assessmentId) {
+      setExportNotice("Send For Review first. Then you can export this assessment.");
+      return;
+    }
+    const supabase = getSupabaseClient();
+    const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+    if (!session?.access_token) {
+      setExportNotice("Sign in again before exporting this assessment.");
+      return;
+    }
+    setExporting(true);
+    try {
+      const response = await fetch(`/api/assessments/${draft.assessmentId}/export`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setExportNotice(data.error || "This assessment could not be exported.");
+        return;
+      }
+      const blob = await response.blob();
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="([^"]+)"/);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = match?.[1] || "assessment.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportNotice("This assessment could not be exported.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   if (!ready) {
     return <p>Loading dashboard…</p>;
   }
@@ -394,6 +434,12 @@ export default function DashboardClient() {
           Your training delivery plan
         </button>
       </div>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
+        <button type="button" className={ui.btnSecondary} disabled={exporting} onClick={exportAssessment}>
+          {exporting ? "Exporting…" : "Export"}
+        </button>
+      </div>
+      {exportNotice ? <div className={ui.callout}>{exportNotice}</div> : null}
 
       <PreviousStatus draft={draft} />
       {message ? <div className={ui.callout}>{message}</div> : null}

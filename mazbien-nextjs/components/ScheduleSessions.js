@@ -57,6 +57,9 @@ export default function ScheduleSessions({ assessmentId, modules }) {
   const [confirming, setConfirming] = useState(false);
   const [emailing, setEmailing] = useState(false);
   const [emailNotice, setEmailNotice] = useState("");
+  const [cancellingId, setCancellingId] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelNotice, setCancelNotice] = useState("");
   const [loadedWeek, setLoadedWeek] = useState("");
 
   useEffect(() => {
@@ -107,6 +110,36 @@ export default function ScheduleSessions({ assessmentId, modules }) {
     }
     return next;
   }, [slots]);
+
+  async function cancelSession(sessionId) {
+    setCancelling(true);
+    setCancelNotice("");
+    const supabase = getSupabaseClient();
+    const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+    if (!session?.access_token) {
+      setCancelling(false);
+      setCancelNotice("Sign in again before cancelling a session.");
+      return;
+    }
+    try {
+      const response = await fetch(`/api/calendar/sessions/${sessionId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setCancelNotice(data.error || "The session could not be cancelled.");
+        return;
+      }
+      setScheduled((current) => current.filter((item) => item.id !== sessionId));
+      setCancellingId("");
+      setCancelNotice("Session cancelled.");
+    } catch {
+      setCancelNotice("The session could not be cancelled.");
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   async function loadWeek() {
     const monday = mondayOf(weekDate);
@@ -307,6 +340,41 @@ export default function ScheduleSessions({ assessmentId, modules }) {
                 {session.module_name}: {formatEdmonton(session.starts_at, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                 {" – "}
                 {formatEdmonton(session.ends_at, { hour: "numeric", minute: "2-digit" })}
+                {session.id && cancellingId === session.id ? (
+                  <>
+                    <span> Cancel this session?</span>
+                    <button
+                      type="button"
+                      className={ui.btnSecondary}
+                      style={{ marginLeft: "0.5rem" }}
+                      disabled={cancelling}
+                      onClick={() => cancelSession(session.id)}
+                    >
+                      {cancelling ? "Cancelling…" : "Confirm cancel"}
+                    </button>
+                    <button
+                      type="button"
+                      className={ui.btnSecondary}
+                      style={{ marginLeft: "0.5rem" }}
+                      disabled={cancelling}
+                      onClick={() => setCancellingId("")}
+                    >
+                      Keep it
+                    </button>
+                  </>
+                ) : session.id ? (
+                  <button
+                    type="button"
+                    className={ui.btnSecondary}
+                    style={{ marginLeft: "0.5rem" }}
+                    onClick={() => {
+                      setCancellingId(session.id);
+                      setCancelNotice("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -325,6 +393,7 @@ export default function ScheduleSessions({ assessmentId, modules }) {
           </button>
         ) : null}
         {emailNotice ? <p className={ui.hint} style={{ marginTop: "0.75rem" }}>{emailNotice}</p> : null}
+        {cancelNotice ? <p className={ui.hint} style={{ marginTop: "0.75rem" }}>{cancelNotice}</p> : null}
       </div>
       <div className={ui.footer}>
         <span className={ui.hint}>Each booking uses your organization name and the training name.</span>
