@@ -620,18 +620,21 @@ export default function DashboardClient() {
             {assessmentApproved && payment?.status !== "paid" ? (
               <div className={ui.footer} style={{ flexDirection: "column", alignItems: "flex-start" }}>
                 <button type="button" className={ui.btnSecondary} disabled={depositing} onClick={collectDeposit}>
-                  {depositing ? "Opening Stripe…" : "Pay your deposit (test mode)"}
+                  {depositing ? "Opening Stripe…" : "Pay deposit"}
                 </button>
                 <span className={ui.hint}>
-                  You enter your card on Stripe's secure page. Nothing is charged in test mode.
+                  Demo payment. Use the test card 4242 4242 4242 4242. No real money moves.
                 </span>
                 <span className={ui.hint}>Card details are entered on Stripe and never stored by Mazbien.</span>
               </div>
             ) : assessmentSubmitted ? (
               <div className={ui.footer} style={{ flexDirection: "column", alignItems: "flex-start" }}>
                 <button type="button" className={ui.btnSecondary} disabled>
-                  Pay your deposit (test mode)
+                  Pay deposit
                 </button>
+                <span className={ui.hint}>
+                  Demo payment. Use the test card 4242 4242 4242 4242. No real money moves.
+                </span>
                 <span className={ui.hint}>Card details are entered on Stripe and never stored by Mazbien.</span>
               </div>
             ) : null}

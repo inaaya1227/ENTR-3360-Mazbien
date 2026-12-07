@@ -42,7 +42,7 @@ const STEPS = [
   },
   {
     title: "Book training",
-    body: "Pay a deposit to book training (test mode).",
+    body: "Pay a deposit to book training.",
   },
 ];
 
@@ -61,7 +61,7 @@ export default function HomePage() {
           <p className={styles.slogan}>From AI curiosity to a clear training plan for your team.</p>
           <p className={styles.description}>
             Tell us about your organization. You get a draft recommendation and a training delivery plan. After you send
-            it for review, your Mazbien consultant checks it and you can pay a deposit to book training (test mode).
+            it for review, your Mazbien consultant checks it and you can pay a deposit to book training.
           </p>
           <ul className={styles.chips}>
             <li>Department-by-department readiness</li>
