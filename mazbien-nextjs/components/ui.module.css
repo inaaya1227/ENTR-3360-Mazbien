@@ -12,10 +12,25 @@
   box-shadow: var(--shadow);
 }
 
+.signInRibbon {
+  display: block;
+  height: 36px;
+  overflow: hidden;
+  background: var(--paper-2);
+  pointer-events: none;
+}
+
+.signInRibbon svg {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+
 .landingCard {
   border: none;
   border-radius: 20px;
   box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .modeToggle {
@@ -338,6 +353,19 @@
 .high { color: var(--high); border-color: var(--high-border); }
 .medium { color: var(--medium); border-color: var(--medium-border); }
 .low { color: var(--low); border-color: var(--low-border); }
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  max-width: 28rem;
+}
+
+.emptyState p {
+  margin: 0;
+  line-height: 1.45;
+}
 
 .table {
   width: 100%;

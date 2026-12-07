@@ -71,32 +71,46 @@ export function aiExperienceLabel(level) {
   return AI_LEVEL_LABELS[level] || level || "—";
 }
 
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+export function formatDollars(amount) {
+  return usd.format(Number(amount) || 0);
+}
+
+export function formatDollarRange(low, high) {
+  return `${formatDollars(low)} – ${formatDollars(high)}`;
+}
+
 export const TIER_COPY = {
   bronze: {
     name: "Bronze",
     title: "Foundational Sprint",
     tagline: "Focused prompt foundations and one-department workflow labs.",
-    low: 12000,
-    high: 18000,
-    price: "$12,000 – $18,000",
+    low: 120,
+    high: 180,
+    price: formatDollarRange(120, 180),
     duration: "3–4 weeks • 16–24 hours",
   },
   silver: {
     name: "Silver",
     title: "Operational Acceleration",
     tagline: "Cross-team pathways, champions, and measurable adoption checkpoints.",
-    low: 28000,
-    high: 42000,
-    price: "$28,000 – $42,000",
+    low: 280,
+    high: 420,
+    price: formatDollarRange(280, 420),
     duration: "6–8 weeks • 32–48 hours",
   },
   gold: {
     name: "Gold",
     title: "Enterprise Transformation",
     tagline: "Multi-department rollout with governance, labs, and executive briefing.",
-    low: 54000,
-    high: 78000,
-    price: "$54,000 – $78,000",
+    low: 540,
+    high: 780,
+    price: formatDollarRange(540, 780),
     duration: "8–10 weeks • 56–72 hours",
   },
   premium: {

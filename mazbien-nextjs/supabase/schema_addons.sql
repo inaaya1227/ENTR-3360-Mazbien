@@ -13,12 +13,12 @@ create table if not exists public.addons (
 
 insert into public.addons (name, description, price)
 values
-  ('Change-management office hours', 'Weekly working sessions for teams that are new to AI.', 4500.00),
-  ('Department champion network', 'Local owners who keep the labs going after Mazbien leaves.', 6000.00),
-  ('Train-the-trainer cascade', 'Internal trainers who can teach the next cohort.', 8500.00),
-  ('AI governance & allowed-use lab', 'Policy, tool boundaries, and what staff may paste into a model.', 7000.00),
-  ('Deflection measurement pack', 'Before-and-after ticket metrics for customer service.', 3500.00),
-  ('90-day executive impact brief', 'One measurable outcome for leadership after the labs.', 2500.00)
+  ('Change-management office hours', 'Weekly working sessions for teams that are new to AI.', 180.00),
+  ('Department champion network', 'Local owners who keep the labs going after Mazbien leaves.', 240.00),
+  ('Train-the-trainer cascade', 'Internal trainers who can teach the next cohort.', 340.00),
+  ('AI governance & allowed-use lab', 'Policy, tool boundaries, and what staff may paste into a model.', 280.00),
+  ('Deflection measurement pack', 'Before-and-after ticket metrics for customer service.', 140.00),
+  ('90-day executive impact brief', 'One measurable outcome for leadership after the labs.', 100.00)
 on conflict (name) do nothing;
 
 create table if not exists public.assessment_addons (

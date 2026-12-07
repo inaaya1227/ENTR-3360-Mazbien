@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createLucideIcon } from "lucide-react";
 import AuthScreen from "@/components/AuthScreen";
+import { HeroIllustration, StepGlyph } from "@/components/Illustrations";
 import { SOCIAL_LINKS } from "@/lib/socials";
 import styles from "./page.module.css";
 
@@ -51,7 +52,12 @@ export default function HomePage() {
       <section className={styles.hero}>
         <div className={styles.copy}>
           <img src="/logo.png" alt="Mazbien" width={72} height={65} className={styles.logo} />
-          <h1>Know where your team stands with AI.</h1>
+          <div className={styles.headlineRow}>
+            <h1>Know where your team stands with AI.</h1>
+            <div className={styles.heroArt}>
+              <HeroIllustration />
+            </div>
+          </div>
           <p className={styles.slogan}>From AI curiosity to a clear training plan for your team.</p>
           <p className={styles.description}>
             Tell us about your organization. You get a draft recommendation and a training delivery plan. After you send
@@ -75,7 +81,10 @@ export default function HomePage() {
         <ol className={styles.steps}>
           {STEPS.map((step, index) => (
             <li key={step.title} className={styles.step}>
-              <span className={styles.num}>{index + 1}</span>
+              <div className={styles.stepMark}>
+                <span className={styles.num}>{index + 1}</span>
+                <StepGlyph index={index} />
+              </div>
               <h3>{step.title}</h3>
               <p>{step.body}</p>
             </li>

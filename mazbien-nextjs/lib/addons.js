@@ -1,4 +1,4 @@
-import { TIER_COPY } from "./catalog";
+import { TIER_COPY, formatDollarRange, formatDollars } from "./catalog";
 
 export const ADDON_CATALOG = [
   {
@@ -6,42 +6,42 @@ export const ADDON_CATALOG = [
     name: "Change-management office hours",
     detail: "Weekly working sessions for teams that are new to AI.",
     why: "A department reports Low AI experience — adoption risk is the binding constraint, not content volume.",
-    price: 4500,
+    price: 180,
   },
   {
     id: "champion-network",
     name: "Department champion network",
     detail: "Local owners who keep the labs going after Mazbien leaves.",
     why: "Multiple departments need local owners so labs survive after Mazbien leaves.",
-    price: 6000,
+    price: 240,
   },
   {
     id: "train-the-trainer",
     name: "Train-the-trainer cascade",
     detail: "Internal trainers who can teach the next cohort.",
     why: "Your organization is too large for a single training cohort.",
-    price: 8500,
+    price: 340,
   },
   {
     id: "governance-lab",
     name: "AI governance & allowed-use lab",
     detail: "Policy, tool boundaries, and what staff may paste into a model.",
     why: "Engineering or Legal is in scope — policy and tool boundaries should be explicit.",
-    price: 7000,
+    price: 280,
   },
   {
     id: "deflection-measurement",
     name: "Deflection measurement pack",
     detail: "Before-and-after ticket metrics for customer service.",
     why: "Customer Service is selected — leadership will ask for ticket-volume proof.",
-    price: 3500,
+    price: 140,
   },
   {
     id: "executive-brief",
     name: "90-day executive impact brief",
     detail: "One measurable outcome for leadership after the labs.",
     why: "Keeps the engagement tied to one measurable outcome after the labs.",
-    price: 2500,
+    price: 100,
   },
 ];
 
@@ -80,7 +80,7 @@ export function withCatalogPrices(rows) {
       name: row.name,
       detail: row.description || known?.detail || "",
       why: known?.why || "",
-      price: Number(row.price),
+      price: known ? Number(known.price) : Number(row.price),
     };
   });
 }
@@ -123,18 +123,13 @@ export function buildSelectedAddons(draft, recommendedTier, catalog = ADDON_CATA
   return [...selectedCatalog, ...custom];
 }
 
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
 export function formatAddonPrice(amount) {
-  return money.format(Number(amount) || 0);
+  return formatDollars(amount);
 }
 
-function formatRange(low, high) {
-  return `${money.format(low)} – ${money.format(high)}`;
+export function storedQuoteLabel(quoteTotal) {
+  const text = String(quoteTotal ?? "").trim();
+  return text || "—";
 }
 
 export function buildQuote(displayTier, selectedAddons = []) {
@@ -153,16 +148,16 @@ export function buildQuote(displayTier, selectedAddons = []) {
       baseLabel: "Custom scoped",
       lines,
       addonTotal,
-      totalLabel: addonTotal > 0 ? `Custom scoped + ${formatAddonPrice(addonTotal)}` : "Custom scoped",
+      totalLabel: addonTotal > 0 ? `Custom scoped + ${formatDollars(addonTotal)}` : "Custom scoped",
     };
   }
 
   return {
-    baseLabel: formatRange(tier.low, tier.high),
+    baseLabel: formatDollarRange(tier.low, tier.high),
     lines,
     addonTotal,
     totalLow: tier.low + addonTotal,
     totalHigh: tier.high + addonTotal,
-    totalLabel: formatRange(tier.low + addonTotal, tier.high + addonTotal),
+    totalLabel: formatDollarRange(tier.low + addonTotal, tier.high + addonTotal),
   };
 }

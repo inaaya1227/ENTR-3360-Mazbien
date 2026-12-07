@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { EmptyQueueArt } from "@/components/Illustrations";
+import { storedQuoteLabel } from "@/lib/addons";
 import { tierLabel } from "@/lib/assessments";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import ui from "./ui.module.css";
@@ -49,6 +51,7 @@ export default function ReviewQueue() {
               <th>Industry</th>
               <th>Size</th>
               <th>Package tier</th>
+              <th>Price</th>
               <th>Score</th>
               <th>Created</th>
               <th></th>
@@ -57,11 +60,17 @@ export default function ReviewQueue() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7}>Loading the queue…</td>
+                <td colSpan={8}>Loading the queue…</td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={7}>No assessments are waiting for review.</td>
+                <td colSpan={8}>
+                  <div className={ui.emptyState}>
+                    <EmptyQueueArt />
+                    <p>No assessments are waiting for review.</p>
+                    <p>When an assessment is sent, it will appear here.</p>
+                  </div>
+                </td>
               </tr>
             ) : (
               rows.map((row) => (
@@ -70,6 +79,7 @@ export default function ReviewQueue() {
                   <td>{row.industry}</td>
                   <td>{row.size}</td>
                   <td>{tierLabel(row.tier)}</td>
+                  <td>{storedQuoteLabel(row.quote_total)}</td>
                   <td>{row.score}</td>
                   <td>{row.created_at ? new Date(row.created_at).toLocaleDateString() : "—"}</td>
                   <td>

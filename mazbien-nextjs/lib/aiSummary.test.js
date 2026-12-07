@@ -10,11 +10,11 @@ const facts = {
   roles: [{ name: "Account Executive", department: "Sales", priority: "High" }],
   tier: "silver",
   score: 48,
-  fixedPrice: "$12,000 – $18,000",
+  fixedPrice: "$280 – $420",
   selectedAddons: ["Change-management office hours"],
 };
 
-const addons = [4500];
+const addons = [180];
 
 function reply(summary) {
   return JSON.stringify(summary);
@@ -73,7 +73,7 @@ test("a tier word other than the assessment tier is rejected", () => {
 test("a dollar amount that is not in the fixed price or an add-on is rejected", () => {
   const result = reviewModelSummary(
     reply({
-      overview: "The engagement should be billed at $15,000.",
+      overview: "The engagement should be billed at $1,500.",
       roles: [{ role: "Account Executive", why: "Owns the pipeline." }],
     }),
     facts,
@@ -92,7 +92,7 @@ test("a valid reply wrapped in a code fence is parsed and accepted", () => {
   const fenced = [
     "```json",
     reply({
-      overview: "Apex stays on the silver tier. The fixed price is $12,000 – $18,000, plus the $4,500 add-on.",
+      overview: "Apex stays on the silver tier. The fixed price is $280 – $420, plus the $180 add-on.",
       roles: [{ role: "Account Executive", why: "Owns the pipeline." }],
     }),
     "```",

@@ -17,13 +17,13 @@ export async function GET(request) {
 
   let { data, error } = await supabase
     .from("assessments")
-    .select("id, company_name, industry, tier, status, previous_status, review_note, created_at")
+    .select("id, company_name, industry, tier, quote_total, status, previous_status, review_note, created_at")
     .order("created_at", { ascending: false });
 
   if (error && /review_note|previous_status/.test(error.message || "")) {
     const fallback = await supabase
       .from("assessments")
-      .select("id, company_name, industry, tier, status, created_at")
+      .select("id, company_name, industry, tier, quote_total, status, created_at")
       .order("created_at", { ascending: false });
     data = fallback.data;
     error = fallback.error;
@@ -53,6 +53,7 @@ export async function GET(request) {
       company_name: row.company_name,
       industry: row.industry,
       tier: row.tier,
+      quote_total: row.quote_total || null,
       status: row.status,
       previous_status: row.previous_status || null,
       review_note: row.review_note || null,
