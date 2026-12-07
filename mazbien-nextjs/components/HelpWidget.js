@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { HELP_FAQ } from "@/lib/helpFaq";
 import styles from "./HelpWidget.module.css";
 
@@ -80,7 +81,19 @@ export default function HelpWidget() {
                   >
                     {item.question}
                   </button>
-                  {isOpen ? <p className={styles.answer}>{item.answer}</p> : null}
+                  {isOpen ? (
+                    <p className={styles.answer}>
+                      {item.answer}
+                      {item.href ? (
+                        <>
+                          {" "}
+                          <Link href={item.href} className={styles.answerLink}>
+                            Privacy note
+                          </Link>
+                        </>
+                      ) : null}
+                    </p>
+                  ) : null}
                 </li>
               );
             })}

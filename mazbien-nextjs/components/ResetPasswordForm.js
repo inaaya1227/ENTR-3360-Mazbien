@@ -13,6 +13,7 @@ import {
   recoveryLinkError,
   urlLooksLikeRecovery,
 } from "@/lib/passwordRecovery";
+import { clearLocalAssessmentData } from "@/lib/draftStore";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import ui from "./ui.module.css";
 
@@ -113,6 +114,7 @@ export default function ResetPasswordForm() {
       return;
     }
     clearPasswordRecovery();
+    clearLocalAssessmentData();
     await supabase.auth.signOut();
     router.replace("/login?reset=1");
   }

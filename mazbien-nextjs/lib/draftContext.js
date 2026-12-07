@@ -1,18 +1,21 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { emptyDraft, loadDraft, saveDraft } from "@/lib/draftStore";
+import { emptyDraft, loadDraft, saveDraft, syncLocalDataOwner } from "@/lib/draftStore";
 
 const DraftContext = createContext(null);
 
-export function DraftProvider({ children }) {
+export function DraftProvider({ children, userId }) {
   const [draft, setDraftState] = useState(() => emptyDraft());
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (!userId) return undefined;
+    syncLocalDataOwner(userId);
     setDraftState(loadDraft());
     setReady(true);
-  }, []);
+    return undefined;
+  }, [userId]);
 
   const setDraft = useCallback((next) => {
     setDraftState((current) => {

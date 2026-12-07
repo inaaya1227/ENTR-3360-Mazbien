@@ -1,5 +1,6 @@
 const DRAFT_KEY = "mazbien-draft-v1";
 const LOCAL_HISTORY_KEY = "mazbien-history-v1";
+const LOCAL_OWNER_KEY = "mazbien-local-owner";
 
 export function emptyDraft() {
   return {
@@ -77,6 +78,25 @@ export function saveDraft(draft) {
 
 export function clearDraft() {
   window.localStorage.removeItem(DRAFT_KEY);
+}
+
+export function clearLocalAssessmentData() {
+  window.localStorage.removeItem(DRAFT_KEY);
+  window.localStorage.removeItem(LOCAL_HISTORY_KEY);
+  window.localStorage.removeItem(LOCAL_OWNER_KEY);
+}
+
+export function syncLocalDataOwner(userId) {
+  const id = String(userId || "");
+  if (!id) return;
+  const owner = window.localStorage.getItem(LOCAL_OWNER_KEY);
+  const hasData =
+    window.localStorage.getItem(DRAFT_KEY) !== null || window.localStorage.getItem(LOCAL_HISTORY_KEY) !== null;
+  if (owner !== id && (owner || hasData)) {
+    window.localStorage.removeItem(DRAFT_KEY);
+    window.localStorage.removeItem(LOCAL_HISTORY_KEY);
+  }
+  window.localStorage.setItem(LOCAL_OWNER_KEY, id);
 }
 
 export function loadLocalHistory() {

@@ -95,6 +95,11 @@
   line-height: 1.45;
 }
 
+.answerLink {
+  color: var(--text);
+  text-decoration: underline;
+}
+
 @media (max-width: 390px) {
   .dock {
     position: relative;

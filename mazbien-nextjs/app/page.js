@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { createLucideIcon } from "lucide-react";
 import AuthScreen from "@/components/AuthScreen";
 import { SOCIAL_LINKS } from "@/lib/socials";
@@ -97,6 +98,9 @@ export default function HomePage() {
         <div className={styles.footerLine}>
           <p>Mazbien · IntelliHub Inc.</p>
           <p>AI training needs assessment</p>
+          <Link href="/privacy" className={styles.privacyLink}>
+            Privacy
+          </Link>
         </div>
       </footer>
     </div>

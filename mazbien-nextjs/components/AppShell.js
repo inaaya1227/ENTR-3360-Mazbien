@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ClipboardCheck, ClipboardList, History, LayoutDashboard, MessageSquareText } from "lucide-react";
 import { DraftProvider } from "@/lib/draftContext";
+import { clearLocalAssessmentData } from "@/lib/draftStore";
 import { clearPasswordRecovery, isPasswordRecovery } from "@/lib/passwordRecovery";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { useProfileRole } from "@/lib/useProfileRole";
@@ -35,6 +36,7 @@ function AppShellInner({ children, eyebrow, title, lede }) {
 
   async function signOut() {
     clearPasswordRecovery();
+    clearLocalAssessmentData();
     const supabase = getSupabaseClient();
     if (supabase) await supabase.auth.signOut();
     router.replace("/login");
@@ -73,6 +75,9 @@ function AppShellInner({ children, eyebrow, title, lede }) {
         <div className={styles.consultant}>
           <strong>{session.user.email}</strong>
           Signed in
+          <Link href="/privacy" className={styles.privacyLink}>
+            Privacy
+          </Link>
           <button type="button" className={styles.signOut} onClick={signOut}>
             Sign Out
           </button>
@@ -88,7 +93,9 @@ function AppShellInner({ children, eyebrow, title, lede }) {
         {lede ? (
           <p style={{ color: "var(--muted)", maxWidth: "46rem", marginBottom: "1.25rem" }}>{lede}</p>
         ) : null}
-        <DraftProvider>{children}</DraftProvider>
+        <DraftProvider userId={session.user.id} key={session.user.id}>
+          {children}
+        </DraftProvider>
       </div>
     </div>
   );
