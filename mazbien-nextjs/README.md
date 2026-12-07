@@ -1,6 +1,6 @@
 # Mazbien
 
-Tell us about your organization. You get a draft recommendation and a training delivery plan. Follow-up questions are optional. After you send it for review, your Mazbien consultant checks it, and you can pay a deposit to book training (test mode).
+Tell us about your organization. You get a draft recommendation and a training delivery plan. Follow-up questions are optional. After you send it for review, your Mazbien consultant checks it, and you can pay a deposit to book training.
 
 Send For Review saves the assessment. It does not bill you or email anyone. Package tiers are Bronze, Silver, and Gold from your training need score. Premium is never assigned automatically.
 
