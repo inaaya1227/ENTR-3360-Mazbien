@@ -81,6 +81,16 @@
   word-break: break-word;
 }
 
+.privacyLink {
+  display: block;
+  width: fit-content;
+  margin-top: 0.65rem;
+  color: var(--sidebar-text);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-decoration: underline;
+}
+
 .signOut {
   margin-top: 0.75rem;
   border: 1px solid color-mix(in srgb, var(--brass) 85%, white);

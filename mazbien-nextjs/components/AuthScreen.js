@@ -18,6 +18,7 @@ export default function AuthScreen({ mode, embedded = false }) {
   const passwordUpdated = !isSignup && searchParams.get("reset") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,6 +43,10 @@ export default function AuthScreen({ mode, embedded = false }) {
       setError("Use at least 6 characters for the password.");
       return;
     }
+    if (isSignup && !agreed) {
+      setError("Tick “I have read the privacy note and agree” before you create an account.");
+      return;
+    }
 
     const supabase = getSupabaseClient();
     if (!supabase) {
@@ -54,6 +59,11 @@ export default function AuthScreen({ mode, embedded = false }) {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: trimmedEmail,
         password,
+        options: {
+          data: {
+            consented_at: new Date().toISOString(),
+          },
+        },
       });
       setSubmitting(false);
       if (signUpError) {
@@ -102,6 +112,7 @@ export default function AuthScreen({ mode, embedded = false }) {
   function chooseMode(nextMode) {
     setAccountMode(nextMode);
     setError("");
+    setAgreed(false);
   }
 
   const card = (
@@ -167,6 +178,9 @@ export default function AuthScreen({ mode, embedded = false }) {
                 Continue with GitHub
               </button>
             </div>
+            <p className={ui.oauthNote}>
+              By continuing you agree to the <Link href="/privacy">privacy note</Link>.
+            </p>
             <p className={ui.authDivider}>or</p>
             <label className={ui.field}>
               <span className={ui.label} htmlFor="email">
@@ -195,7 +209,26 @@ export default function AuthScreen({ mode, embedded = false }) {
               />
               <span className={ui.hint}>At least 6 characters.</span>
             </label>
-            {isSignup ? null : (
+            {isSignup ? (
+              <div className={ui.consent}>
+                <input
+                  id="privacy-agree"
+                  type="checkbox"
+                  checked={agreed}
+                  aria-labelledby="privacy-agree-label"
+                  onChange={(event) => setAgreed(event.target.checked)}
+                />
+                <span
+                  id="privacy-agree-label"
+                  onClick={(event) => {
+                    if (event.target.closest("a")) return;
+                    setAgreed((value) => !value);
+                  }}
+                >
+                  I have read the <Link href="/privacy">privacy note</Link> and agree.
+                </span>
+              </div>
+            ) : (
               <Link href="/forgot-password" style={{ fontSize: "0.85rem", textDecoration: "underline" }}>
                 Forgot password?
               </Link>

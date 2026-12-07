@@ -23,6 +23,12 @@ export const HELP_FAQ = [
     answer: "It's a test-mode payment. No real money moves.",
   },
   {
+    question: "Where is my data stored?",
+    answer:
+      "Your account and assessment answers are stored with Supabase. A working copy of your draft stays in this browser and is cleared when you sign out.",
+    href: "/privacy",
+  },
+  {
     question: "I forgot my password. What do I do?",
     answer:
       'Click "Forgot password?" on the sign-in card and enter your email. In this demo, reset emails go out through a basic setup that may only reach addresses on the project team, so the email may not arrive for everyone. If you signed in with Google or GitHub, you don\'t have a password to reset.',

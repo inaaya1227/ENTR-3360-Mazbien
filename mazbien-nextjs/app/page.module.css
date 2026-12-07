@@ -167,6 +167,12 @@
   flex-wrap: wrap;
 }
 
+.privacyLink {
+  color: var(--text);
+  text-decoration: underline;
+  line-height: 1.4;
+}
+
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: 1fr;

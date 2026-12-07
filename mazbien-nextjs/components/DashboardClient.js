@@ -575,6 +575,10 @@ export default function DashboardClient() {
                   {summaryMessage}
                 </p>
               ) : null}
+              <p className={`${ui.hint} ${ui.dataNote}`}>
+                Draft summary with AI sends the company name, industry, size, departments with AI experience levels,
+                roles (name, department, priority), tier, score, price text and add-on names.
+              </p>
             </div>
             <div className={ui.footer}>
               <span className={ui.hint}>Uses what you saved. Mark summary final keeps this text.</span>
@@ -621,12 +625,14 @@ export default function DashboardClient() {
                 <span className={ui.hint}>
                   You enter your card on Stripe's secure page. Nothing is charged in test mode.
                 </span>
+                <span className={ui.hint}>Card details are entered on Stripe and never stored by Mazbien.</span>
               </div>
             ) : assessmentSubmitted ? (
               <div className={ui.footer} style={{ flexDirection: "column", alignItems: "flex-start" }}>
                 <button type="button" className={ui.btnSecondary} disabled>
                   Pay your deposit (test mode)
                 </button>
+                <span className={ui.hint}>Card details are entered on Stripe and never stored by Mazbien.</span>
               </div>
             ) : null}
           </div>
@@ -918,6 +924,9 @@ export default function DashboardClient() {
                   {aiError}
                 </p>
               ) : null}
+              <p className={`${ui.hint} ${ui.dataNote}`}>
+                This also sends pain points, desired outcomes and follow-up answers.
+              </p>
             </div>
             <div className={ui.footer}>
               <span className={ui.hint}>Uses what you have entered. This draft is not saved on the assessment.</span>
