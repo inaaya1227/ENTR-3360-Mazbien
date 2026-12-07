@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { EmptySessionsArt } from "@/components/Illustrations";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
   SESSION_DURATIONS,
@@ -379,7 +380,11 @@ export default function ScheduleSessions({ assessmentId, modules }) {
             ))}
           </ul>
         ) : (
-          <p className={ui.hint}>None yet.</p>
+          <div className={ui.emptyState}>
+            <EmptySessionsArt />
+            <p className={ui.hint}>None yet.</p>
+            <p className={ui.hint}>Book a session and it will be listed here.</p>
+          </div>
         )}
         {scheduled.length ? (
           <button

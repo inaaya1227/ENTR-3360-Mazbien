@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { formatAddonPrice } from "@/lib/addons";
+import { formatAddonPrice, storedQuoteLabel } from "@/lib/addons";
 import { tierLabel } from "@/lib/assessments";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import ui from "./ui.module.css";
@@ -107,7 +107,7 @@ export default function ReviewDetail() {
           {assessment.industry || "—"} · {assessment.size || "—"} · Score {assessment.score ?? "—"}
         </p>
         <p className={ui.hint} style={{ marginTop: "0.35rem" }}>
-          Price range: {assessment.price_range || "—"}
+          Price range: {storedQuoteLabel(assessment.price_range)}
         </p>
 
         <h3 className="serif" style={{ marginTop: "1.25rem", fontSize: "1.25rem" }}>

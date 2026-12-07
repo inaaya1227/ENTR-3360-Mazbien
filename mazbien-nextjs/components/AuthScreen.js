@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { SignInRibbon } from "@/components/Illustrations";
 import { clearPasswordRecovery, isPasswordRecovery } from "@/lib/passwordRecovery";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabaseClient";
 import { useSession } from "@/lib/useSession";
@@ -117,6 +118,11 @@ export default function AuthScreen({ mode, embedded = false }) {
 
   const card = (
     <div className={embedded ? `${ui.card} ${ui.landingCard}` : ui.card}>
+        {isSignup ? null : (
+          <div className={ui.signInRibbon} aria-hidden="true">
+            <SignInRibbon />
+          </div>
+        )}
         {embedded ? (
           <div className={ui.modeToggle} role="group" aria-label="Account action">
             <button

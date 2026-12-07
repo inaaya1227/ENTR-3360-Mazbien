@@ -260,8 +260,8 @@ begin
     end if;
     addon_expected := addon_expected + cardinality(addon_names);
 
-    base_low := case tier when 'bronze' then 12000 when 'silver' then 28000 else 54000 end;
-    base_high := case tier when 'bronze' then 18000 when 'silver' then 42000 else 78000 end;
+    base_low := case tier when 'bronze' then 120 when 'silver' then 280 else 540 end;
+    base_high := case tier when 'bronze' then 180 when 'silver' then 420 else 780 end;
     quote_label := format(
       '$%s – $%s',
       trim(to_char(base_low + addon_total, 'FM999,999,999')),
@@ -437,12 +437,12 @@ begin
       or scored.quote_total is distinct from format(
         '$%s – $%s',
         trim(to_char(
-          case scored.tier when 'bronze' then 12000 when 'silver' then 28000 else 54000 end
+          case scored.tier when 'bronze' then 120 when 'silver' then 280 else 540 end
           + coalesce((select sum(aa.price_at_selection) from public.assessment_addons aa where aa.assessment_id = scored.id), 0),
           'FM999,999,999'
         )),
         trim(to_char(
-          case scored.tier when 'bronze' then 18000 when 'silver' then 42000 else 78000 end
+          case scored.tier when 'bronze' then 180 when 'silver' then 420 else 780 end
           + coalesce((select sum(aa.price_at_selection) from public.assessment_addons aa where aa.assessment_id = scored.id), 0),
           'FM999,999,999'
         ))

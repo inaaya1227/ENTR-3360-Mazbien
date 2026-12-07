@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { EmptyAssessmentsArt } from "@/components/Illustrations";
+import { storedQuoteLabel } from "@/lib/addons";
 import { clientFacingStatus, fetchAssessmentForEdit, fetchAssessmentHistory, statusLabel, tierLabel } from "@/lib/assessments";
 import { depositStatusLabel } from "@/lib/deposit";
 import { useDraft } from "@/lib/draftContext";
@@ -59,6 +61,7 @@ export default function HistoryTable() {
               <th>Organization</th>
               <th>Industry</th>
               <th>Package tier</th>
+              <th>Price</th>
               <th>Status</th>
               <th>Deposit</th>
               <th>Previous status</th>
@@ -69,11 +72,17 @@ export default function HistoryTable() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8}>Loading history…</td>
+                <td colSpan={9}>Loading history…</td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={8}>No assessments yet. Send For Review from your recommendation to store one.</td>
+                <td colSpan={9}>
+                  <div className={ui.emptyState}>
+                    <EmptyAssessmentsArt />
+                    <p>No assessments yet. Send For Review from your recommendation to store one.</p>
+                    <p>Your saved assessments will show up in this list.</p>
+                  </div>
+                </td>
               </tr>
             ) : (
               rows.map((row) => (
@@ -81,6 +90,7 @@ export default function HistoryTable() {
                   <td>{row.company_name}</td>
                   <td>{row.industry}</td>
                   <td>{tierLabel(row.tier)}</td>
+                  <td>{storedQuoteLabel(row.quote_total)}</td>
                   <td>
                     {clientFacingStatus(row.status) || statusLabel(row.status)}
                     {row.status === "changes_requested" && row.review_note ? (

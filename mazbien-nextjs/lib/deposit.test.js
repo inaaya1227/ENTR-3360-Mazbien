@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { depositCents, depositStatusLabel, tierRangeLowDollars } from "./deposit.js";
 
-test("deposit is 10 percent of the tier low end plus stored add-on dollars, in cents", () => {
-  assert.equal(tierRangeLowDollars("bronze"), 12000);
-  assert.equal(tierRangeLowDollars("silver"), 28000);
-  assert.equal(tierRangeLowDollars("gold"), 54000);
+test("deposit is 10 percent of the tier low end plus add-on dollars, rounded to a whole dollar", () => {
+  assert.equal(tierRangeLowDollars("bronze"), 120);
+  assert.equal(tierRangeLowDollars("silver"), 280);
+  assert.equal(tierRangeLowDollars("gold"), 540);
   assert.equal(tierRangeLowDollars("premium"), null);
-  assert.equal(depositCents(12000, 4500), 165000);
-  assert.equal(depositCents(28000, 0), 280000);
+  assert.equal(depositCents(120, 180), 3000);
+  assert.equal(depositCents(280, 0), 2800);
+  assert.equal(depositCents(125, 0), 1300);
 });
 
 test("deposit statuses use the screen labels", () => {
